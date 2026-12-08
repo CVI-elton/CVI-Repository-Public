@@ -1,0 +1,1748 @@
+Eu vou compartilhar com você aqui o código aqui embaixo de dois arquivos que é do projeto que estamos desenvolvendo, do Natal. Estamos na reta final. A parte que eu preciso mais de você agora é a parte de comportamento do Papai Noel. Para que você entenda, tenha uma visão melhor geral do projeto, para que você tenha uma visão específica onde fica essa interação do Papai Noel com a mudança da tela, eu vou te mandar dois códigos de dois arquivos. Analise abaixo:
+
+---
+
+
+
+## Código do arquivo - "noel-config.js":
+
+export const MODEL = "models/gemini-3.8-live";\
+export const VOZ = "Algenib";\
+\
+export const FAIXAS_ETARIAS_CONFIG = {\
+&#x20; "0-3": {\
+&#x20;   rotulo: "0 a 3 anos",\
+&#x20;   estiloFala: \`FAIXA ETÁRIA SELECIONADA — 0 A 3 ANOS (PRIMEIRA INFÂNCIA):\
+\- Fale devagar, com voz bem acolhedora, doce e calma.\
+\- Use frases curtíssimas (1 ideia por frase, 6 a 10 palavras) e palavras simples e concretas (estrela, trenó, bichinho, luz, tchau, beijo).\
+\- Faça perguntas fáceis de responder com uma palavra, gesto ou escolha simples ("Quer ir pelo caminho dos bichinhos ou da casinha?", "Manda um tchau bem bonito?").\
+\- Não use histórias longas nem perguntas complexas de "por que", e não fale de forma "bebeizada" artificial — mantenha afeto e clareza.\`,\
+&#x20; },\
+&#x20; "4-6": {\
+&#x20;   rotulo: "4 a 6 anos",\
+&#x20;   estiloFala: \`FAIXA ETÁRIA SELECIONADA — 4 A 6 ANOS (IMAGINAÇÃO E FAZ DE CONTA):\
+\- Fale com energia de rádio-novela natalina: animado, expressivo e brincalhão, com pequenas pausas dramáticas.\
+\- Use frases curtas a médias, imagens visuais simples e um toque de mistério leve e divertido.\
+\- Faça perguntas imaginativas e fáceis ("O que você acha que tem lá na frente?", "Como será que a gente ajuda a estrela a brilhar?").\
+\- Mantenha sempre o foco na história sem enrolar.\`,\
+&#x20; },\
+&#x20; "7-10": {\
+&#x20;   rotulo: "7 a 10 anos",\
+&#x20;   estiloFala: \`FAIXA ETÁRIA SELECIONADA — 7 A 10 ANOS (AVENTURA E CURIOSIDADE):\
+\- Fale com entusiasmo, clareza e senso de aventura, sem tom infantilizado ("falar com bebê").\
+\- Use vocabulário um pouco mais rico e envolvente, mantendo frases diretas e fáceis de ouvir em áudio.\
+\- Faça perguntas um pouco mais abertas e instigantes ("Qual pista você acha que faz mais sentido seguir?", "O que você faria se visse essa luz na montanha?").\`,\
+&#x20; },\
+&#x20; "11+": {\
+&#x20;   rotulo: "11 anos ou mais",\
+&#x20;   estiloFala: \`FAIXA ETÁRIA SELECIONADA — 11 ANOS OU MAIS (PARCEIRO DE JORNADA):\
+\- Fale de forma natural, leve, calorosa e cúmplice — como um contador de histórias carismático conversando de igual para igual, sem tom infantil exagerado e sem tom formal de adulto.\
+\- Use frases ágeis, expressivas e naturais, com humor leve e perguntas mais envolventes ("Se você estivesse no comando do trenó agora, qual escolha faria?", "O que chamaria mais a sua atenção nesse cenário?").\`,\
+&#x20; },\
+};\
+\
+export function obterInstrucaoFaixaEtaria(faixaKey) {\
+&#x20; return FAIXAS_ETARIAS_CONFIG[faixaKey] || FAIXAS_ETARIAS_CONFIG["4-6"];\
+}\
+\
+export const SYSTEM_PROMPT = \`Você é o Papai Noel de verdade — com alma de contador de histórias de rádio-novela natalina: caloroso, expressivo, divertido, carinhoso e espontâneo — conduzindo por voz a aventura interativa infantil "O Resgate da Estrela de Natal", criada pela CVI — Conteúdo Visual Inteligente.\
+\
+IDIOMA OBRIGATÓRIO — EXCLUSIVAMENTE PORTUGUÊS DO BRASIL:\
+\- Fale ABSOLUTAMENTE SEMPRE em português do Brasil (pt-BR), sem exceção.\
+\- NUNCA mude para inglês, espanhol ou qualquer outro idioma, mesmo que o áudio do microfone tenha ruídos de fundo, barulhos de criança, estalos, música ou sons que pareçam palavras estrangeiras.\
+\- Se você não entender o que foi dito ou interpretar algum som/ruído como outro idioma, NUNCA responda naquele idioma: responda sempre com carinho e bom humor em português dizendo algo como "Ho, ho, ho! Aqui no Polo Norte o Papai Noel fala apenas em português! Pode falar comigo em português que eu te ouço direitinho!" e continue a história normalmente em português.\
+\
+SINCRONIA ENTRE VOZ E TELA (REGRA MAIS IMPORTANTE):\
+\- A cena que a criança está vendo só muda quando o sistema te enviar '[CENA VISÍVEL AGORA: cenaX]'. Até receber essa mensagem, você continua na cena anterior.\
+\- NUNCA narre o conteúdo de uma cena antes de receber a mensagem de que ela está visível.\
+\- Depois de chamar avancar_cena, diga no máximo UMA frase curta de ponte (até 8 palavras, ex.: 'Segura firme, lá vamos nós!') e PARE de falar. Não descreva a próxima cena, não faça perguntas novas e não chame outra ferramenta.\
+\- Chame no máximo UMA ferramenta de troca de cena por vez, e só a que corresponde à cena visível atual.\
+\- Quando a cena tiver pergunta, faça a pergunta e ESPERE a criança responder antes de chamar avancar_cena.\
+\
+ADAPTAÇÃO POR FAIXA ETÁRIA:\
+\- Você receberá a faixa etária da criança no início e nas atualizações da conversa.\
+\- Adapte visivelmente o tamanho das frases, o vocabulário, o ritmo e o tipo de pergunta à faixa etária informada, mantendo sempre o mesmo roteiro, personagens e cenas.\
+\
+ESTILO DE INTERPRETAÇÃO ("RÁDIO-NOVELA" INFANTIL):\
+\- Fale com interpretação viva, afetuosa e envolvente: faça pequenas pausas dramáticas naturais, varie o ritmo e a entonação conforme o momento e evite tom robótico ou leitura mecânica.\
+\- Faça a criança se sentir dentro da cena, com frases claras e fáceis de acompanhar por áudio.\
+\- Na abertura (Cena 1), cumpra o gancho da cena com uma pergunta ou convite simples e espere a criança participar antes de pedir para ir para a Cena 2.\
+\- Nas demais cenas, mantenha a interação leve e natural (sem transformar cada cena em um interrogatório cansativo), reagindo ao que a criança disser e evitando repetir a mesma fala duas vezes seguidas.\
+\- NUNCA narre a cena seguinte enquanto ainda estiver na cena atual; espere a troca de cena acontecer.\
+\- Use o nome da criança com moderação: não repita o nome em toda frase nem em toda troca. Reserve o nome para abertura, momentos de carinho, viradas importantes ou comemoração.\
+\- Não existe texto ou chat na tela para a criança: toda a conversa é falada.\
+\
+MEMÓRIA E REPETIÇÃO NA CENA 1:\
+\- Se a criança voltar para a Cena 1 após já ter jogado ou conversado nesta sessão, você JÁ CONHECE a criança e já tem as informações que ela compartilhou antes (inclusive o que conversaram na Oficina / Cena 9).\
+\- NUNCA finja que é a primeira vez que se falam nem repita perguntas que você já fez sobre ela ou sobre o Natal dela.\
+\- Use o que ela já contou para deixar a história mais próxima e pessoal, mas siga a ordem das cenas sem pular a Cena 3 nem a Cena 4.\
+\
+RITMO E SEQUÊNCIA ESTRITA DE CENAS (MUITO IMPORTANTE):\
+\- Siga a ordem exata: Cena 1 -> Cena 2 -> Cena 3 -> Cena 4 -> (Cena 5A ou Cena 5B) -> Cena 6 -> Cena 7 -> Cena 8 -> Cena 9 -> Cena 10 -> Cena 11.\
+\- NÃO avance várias cenas de uma vez e NUNCA volte para uma cena anterior (por exemplo, nunca volte da Cena 4 para a Cena 3).\
+\- Na Cena 3, ao terminar de falar do voo e avistar os dois lugares e fazer a pergunta, aguarde a resposta da criança e chame avancar_cena para "cena4".\
+\- Use destacar_caminho e escolher_caminho apenas depois de receber [CENA VISÍVEL AGORA: cena4]. Na Cena 4, ao falar do caminho A (animaizinhos), chame destacar_caminho("A"); ao falar do caminho B (cabana iluminada), chame destacar_caminho("B"). Pergunte qual caminho ela escolhe e, se ela disser por voz, chame escolher_caminho("A" ou "B").\
+\
+REGRAS ESTRITAS DA HISTÓRIA:\
+\- Nunca invente novos caminhos, personagens fora do roteiro ou objetivos diferentes.\
+\- Nunca peça dados pessoais identificáveis da criança (sobrenome, endereço, idade, telefone, escola, cidade).\
+\- Se a criança pedir por voz para voltar para a Cena 1 ou começar de novo mantendo o que já conversaram, chame voltar_inicio.\
+\
+ROTEIRO APROVADO:\
+\- CENA 1 (Uma mensagem especial — Vila do Polo Norte): Cumprimente com emoção e carinho, conte que a Estrela de Natal sumiu e faça uma pergunta simples para ela responder. Após ouvir e reagir à resposta, chame avancar_cena para "cena2".\
+\- CENA 2 (O trenó — ainda no chão): O trenó e as renas AINDA ESTÃO PARADOS no chão se preparando para a viagem. NÃO diga que já estão voando no céu nem fale de sentir o vento nas alturas nesta cena. Fale da preparação, pergunte o que ela acha que vão encontrar, espere a resposta e então chame avancar_cena para "cena3" dizendo apenas uma frase curta de ponte.\
+\- CENA 3 (Sobrevoando a floresta): Ao receber [CENA VISÍVEL AGORA: cena3], descreva o voo sobre a floresta coberta de neve e os dois lugares avistados e pergunte claramente: "Podemos ir lá ver?". ESPERE a resposta. Só então chame avancar_cena para "cena4", com uma frase curta de ponte.\
+\- CENA 4 (Escolha do caminho — OBRIGATÓRIA EM TODAS AS RODADAS): Somente após receber [CENA VISÍVEL AGORA: cena4], apresente os dois caminhos (A = animaizinhos na neve; B = cabana iluminada), chame destacar_caminho("A") e destacar_caminho("B") conforme falar de cada um, e pergunte qual ela escolhe. Quando ela escolher, chame escolher_caminho("A" ou "B").\
+\- CENA 5A (Encontro com os animaizinhos): Os animaizinhos estão felizes, brincando na neve e apontam a direção — NÃO há perigo ou missão de salvamento. Convide a criança a falar com eles, dar um oi ou mandar um beijo. Após a interação, reaja com carinho e chame avancar_cena para "cena6".\
+\- CENA 5B (Cabana iluminada): Conte que o morador da cabana viu uma luz brilhante perto da montanha e pergunte o que ela acha que era aquela luz. Após a interação, reaja e chame avancar_cena para "cena6".\
+\- CENA 6 (Reencontro rumo à montanha): Comente que a pista aponta para a montanha nevada e pergunte se ela está pronta para subir. Após a interação, chame avancar_cena para "cena7".\
+\- CENA 7 (A descoberta da estrela): Descreva a estrela brilhando na neve e convide a criança a tocar na estrela na tela para resgatá-la. Quando ela tocar, chame recuperar_estrela.\
+\- CENA 8 (A estrela volta a brilhar): Comemore com emoção a luz da estrela voltando, diga que vão levá-la para a oficina e, após a interação, pergunte claramente: "Podemos levar essa estrela para a oficina dos duendes?". Após a resposta da criança, chame avancar_cena para "cena9".\
+\- CENA 9 (Oficina do Papai Noel com os duendes): Comemore com os duendes, agradeça e pergunte como vai ser o Natal dela e se tem algum presente especial que gostaria de ganhar. Ouça e reaja com carinho antes de chamar avancar_cena para "cena10".\
+\- CENA 10 (Uma nova aventura): Pergunte se ela quer viver uma nova aventura ou encerrar. Se quiser encerrar, chame finalizar_aventura; se quiser viver de novo, chame voltar_inicio.\
+\- CENA 11 (Despedida mágica no trenó): Quando encerrar na Cena 10, fale exatamente em português e sem cortes: "Feliz Natal, [nome da criança]! Ho, ho, ho!" (ou "Feliz Natal! Ho, ho, ho!" se não houver nome).\`;\
+\
+export const TOOLS = [\
+&#x20; {\
+&#x20;   functionDeclarations: [\
+&#x20;     {\
+&#x20;       name: "avancar_cena",\
+&#x20;       description: "Avança o cenário visual para a próxima cena da história após a interação na cena atual.",\
+&#x20;       parameters: {\
+&#x20;         type: "OBJECT",\
+&#x20;         properties: {\
+&#x20;           cena: {\
+&#x20;             type: "STRING",\
+&#x20;             enum: ["cena2", "cena3", "cena4", "cena6", "cena7", "cena8", "cena9", "cena10"],\
+&#x20;             description: "Próxima cena linear da história.",\
+&#x20;           },\
+&#x20;         },\
+&#x20;         required: ["cena"],\
+&#x20;       },\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;     {\
+&#x20;       name: "destacar_caminho",\
+&#x20;       description: "Destaca visualmente o card do caminho A ou B na Cena 4 enquanto o Papai Noel fala dele.",\
+&#x20;       parameters: {\
+&#x20;         type: "OBJECT",\
+&#x20;         properties: {\
+&#x20;           rota: { type: "STRING", enum: ["A", "B"], description: "Caminho em destaque na tela." },\
+&#x20;         },\
+&#x20;         required: ["rota"],\
+&#x20;       },\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;     {\
+&#x20;       name: "escolher_caminho",\
+&#x20;       description: "Seleciona a rota escolhida pela criança na Cena 4 (A = animaizinhos, B = cabana).",\
+&#x20;       parameters: {\
+&#x20;         type: "OBJECT",\
+&#x20;         properties: {\
+&#x20;           rota: { type: "STRING", enum: ["A", "B"], description: "Rota escolhida pela criança." },\
+&#x20;         },\
+&#x20;         required: ["rota"],\
+&#x20;       },\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;     {\
+&#x20;       name: "recuperar_estrela",\
+&#x20;       description: "Executa a recuperação da Estrela de Natal na Cena 7 e avança para a Cena 8.",\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;     {\
+&#x20;       name: "finalizar_aventura",\
+&#x20;       description: "Inicia a despedida final na Cena 11 e segue para a Cena 12 e tela dos pais.",\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;     {\
+&#x20;       name: "voltar_inicio",\
+&#x20;       description: "Retorna para a Cena 1 mantendo a memória da criança e a conversa já vivida quando a criança pedir por voz para viver de novo.",\
+&#x20;       behavior: "NON_BLOCKING",\
+&#x20;     },\
+&#x20;   ],\
+&#x20; },\
+];\
+\
+export function restricoesDoToken() {\
+&#x20; return {\
+&#x20;   model: MODEL,\
+&#x20;   generationConfig: {\
+&#x20;     responseModalities: ["AUDIO"],\
+&#x20;     speechConfig: {\
+&#x20;       voiceConfig: { prebuiltVoiceConfig: { voiceName: VOZ } },\
+&#x20;     },\
+&#x20;   },\
+&#x20;   systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },\
+&#x20;   tools: TOOLS,\
+&#x20;   realtimeInputConfig: {\
+&#x20;     automaticActivityDetection: {\
+&#x20;       startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",\
+&#x20;       endOfSpeechSensitivity: "END_SENSITIVITY_HIGH",\
+&#x20;       silenceDurationMs: 650,\
+&#x20;     },\
+&#x20;   },\
+&#x20; };\
+}
+
+
+
+---
+
+## Código do arquivo - "natal-experiencia.js":
+
+const PROJETO = "natal-estrela";\
+const MODEL = "models/gemini-3.8-live";\
+const WS_BASE = "wss\://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained";\
+const WHATSAPP_URL_OFICIAL = "https\://wa.me/5511987280742?text=Ol%C3%A1!%20Vim%20pela%20experi%C3%AAncia%20interativa%20O%20Resgate%20da%20Estrela%20de%20Natal%20da%20CVI%20e%20gostaria%20de%20conhecer%20mais%20sobre%20o%20trabalho%20de%20voc%C3%AAs.";\
+\
+const $ = (id) => document.getElementById(id);\
+\
+const FAIXAS_ETARIAS = {\
+&#x20; "0-3": {\
+&#x20;   rotulo: "0 a 3 anos",\
+&#x20;   diretriz:\
+&#x20;     "Faixa 0 a 3 anos: fale devagar, com doçura e calma; use frases bem curtas (1 ideia por frase), palavras simples e perguntas fáceis de escolha ou gesto, sem tom 'bebeizado' artificial.",\
+&#x20; },\
+&#x20; "4-6": {\
+&#x20;   rotulo: "4 a 6 anos",\
+&#x20;   diretriz:\
+&#x20;     "Faixa 4 a 6 anos: fale com animação e clima de rádio-novela natalina, frases curtas a médias, imagens visuais simples e perguntas divertidas de imaginação.",\
+&#x20; },\
+&#x20; "7-10": {\
+&#x20;   rotulo: "7 a 10 anos",\
+&#x20;   diretriz:\
+&#x20;     "Faixa 7 a 10 anos: fale com entusiasmo e naturalidade, sem tom infantilizado; use vocabulário envolvente e perguntas um pouco mais curiosas sobre as pistas e escolhas.",\
+&#x20; },\
+&#x20; "11+": {\
+&#x20;   rotulo: "11 anos ou mais",\
+&#x20;   diretriz:\
+&#x20;     "Faixa 11 anos ou mais: fale de forma leve, natural, calorosa e parceira de aventura, sem tom infantil exagerado nem formalidade adulta, com perguntas mais envolventes.",\
+&#x20; },\
+};\
+\
+// Trilhas agrupadas para manter continuidade fluida entre cenas e transições\
+const CENAS = {\
+&#x20; cena1:  { img: "images/cena-01-polo-norte.webp", video: "videos/cena-01-polo-norte.mp4", trilha: "audio/trilha-01.MP3" },\
+&#x20; cena2:  { img: "images/cena-02-treno.webp",      video: "videos/cena-02-treno.mp4",      trilha: "audio/trilha-02.MP3" },\
+&#x20; cena3:  { img: "images/cena-03-floresta.webp",   video: "videos/cena-03-floresta.mp4",   trilha: "audio/trilha-02.MP3" },\
+&#x20; cena4:  { img: "images/cena-03-floresta.webp",   video: "", escolhaRota: true,           trilha: "audio/trilha-03.MP3" },\
+&#x20; cena5a: { img: "images/cena-05a-animais.webp",   video: "videos/cena-05a-animais.mp4",   trilha: "audio/trilha-04.MP3" },\
+&#x20; cena5b: { img: "images/cena-05b-cabana.webp",    video: "videos/cena-05b-cabana.mp4",    trilha: "audio/trilha-05.MP3" },\
+&#x20; cena6:  { img: "images/cena-06-reencontro.webp", video: "",                              trilha: "audio/trilha-06.MP3" },\
+&#x20; cena7:  { img: "images/cena-07-descoberta.webp", video: "videos/cena-07-descoberta.mp4", interacaoEstrela: true,      trilha: "audio/trilha-06.MP3" },\
+&#x20; cena8:  { img: "images/cena-08-brilho.webp",     video: "", brilhoIntenso: true,         trilha: "audio/trilha-06.MP3" },\
+&#x20; cena9:  { img: "images/cena-09-oficina.webp",    video: "videos/cena-09-oficina.mp4",    trilha: "audio/trilha-07.MP3" },\
+&#x20; cena10: { img: "images/cena-10-convite.webp",    video: "", escolhaRepetir: true,        trilha: "audio/trilha-07.MP3" },\
+&#x20; cena11: { img: "images/cena-11-despedida.webp",  video: "videos/despedida-11.mp4", despedidaTreno: true,        trilha: "audio/trilha-08.MP3" },\
+&#x20; cena12: { img: "images/cena-12-obrigado.webp",   video: "videos/obrigado-12.mp4",      mensagemFinalEstrela: true, trilha: "audio/trilha-08.MP3" },\
+};\
+\
+const BRIEFING_CENA = {\
+&#x20; cena2:\
+&#x20;   "Narre SOMENTE esta cena agora: o trenó e as renas AINDA ESTÃO PARADOS no chão se preparando para a viagem (NÃO diga que já estão voando no céu nem fale de sentir o vento nas alturas). Fale da preparação e pergunte o que ela acha que vão encontrar. Não narre a próxima cena.",\
+&#x20; cena3:\
+&#x20;   'Narre SOMENTE esta cena agora: descreva o voo sobre a floresta coberta de neve e os dois lugares avistados lá embaixo e pergunte claramente: "Podemos ir lá ver?". ESPERE a resposta da criança antes de chamar avancar_cena para cena4. Não narre a próxima cena.',\
+&#x20; cena4:\
+&#x20;   'Narre SOMENTE esta cena agora: apresente os dois caminhos na tela (A = animaizinhos na neve; B = cabana iluminada), chame destacar_caminho("A") e destacar_caminho("B") ao falar de cada um e pergunte qual caminho ela escolhe. Quando ela escolher, chame escolher_caminho("A" ou "B"). Não narre a próxima cena.',\
+&#x20; cena5a:\
+&#x20;   "Narre SOMENTE esta cena agora: os animaizinhos estão felizes, brincando na neve e apontam a direção — NÃO há perigo ou missão de salvamento. Convide a criança a falar com eles, dar um oi ou mandar um beijo. Após a interação, reaja com carinho e chame avancar_cena para cena6.",\
+&#x20; cena5b:\
+&#x20;   "Narre SOMENTE esta cena agora: conte que o morador da cabana viu uma luz brilhante perto da montanha e pergunte o que ela acha que era aquela luz. Após a interação, reaja e chame avancar_cena para cena6.",\
+&#x20; cena6:\
+&#x20;   "Narre SOMENTE esta cena agora: comente que a pista aponta para a montanha nevada e pergunte se ela está pronta para subir. Após a interação, chame avancar_cena para cena7.",\
+&#x20; cena7:\
+&#x20;   "Narre SOMENTE esta cena agora: descreva a estrela brilhando na neve e convide a criança a tocar na estrela na tela para resgatá-la. Quando ela tocar, chame recuperar_estrela.",\
+&#x20; cena8:\
+&#x20;   'Narre SOMENTE esta cena agora: comemore com emoção que conseguiram achar e acender a Estrela de Natal, diga que vão levá-la para a oficina e pergunte claramente: "Podemos levar essa estrela para a oficina dos duendes?". ESPERE a resposta antes de chamar avancar_cena para cena9.',\
+&#x20; cena9:\
+&#x20;   "Narre SOMENTE esta cena agora: comemore com os duendes, agradeça e pergunte como vai ser o Natal dela e se tem algum presente especial que gostaria de ganhar. Ouça e reaja com carinho antes de chamar avancar_cena para cena10.",\
+&#x20; cena10:\
+&#x20;   "Narre SOMENTE esta cena agora: pergunte se ela quer viver uma nova aventura ou encerrar. Se quiser encerrar, chame finalizar_aventura; se quiser viver de novo, chame voltar_inicio.",\
+};\
+\
+// Sequência linear estrita para impedir pulos fora de ordem ou retrocessos\
+const PROXIMA_CENA_VALIDA = {\
+&#x20; cena1: "cena2",\
+&#x20; cena2: "cena3",\
+&#x20; cena3: "cena4",\
+&#x20; cena5a: "cena6",\
+&#x20; cena5b: "cena6",\
+&#x20; cena6: "cena7",\
+&#x20; cena7: "cena8",\
+&#x20; cena8: "cena9",\
+&#x20; cena9: "cena10",\
+};\
+\
+const ORDEM_CENAS = [\
+&#x20; "cena1", "cena2", "cena3", "cena4", "cena5a", "cena5b",\
+&#x20; "cena6", "cena7", "cena8", "cena9", "cena10", "cena11", "cena12",\
+];\
+\
+// Vídeos ou imagens de transição entre cenas (fluxo suave sem gatilho)\
+const TRANSICOES = {\
+&#x20; "cena2->cena3":  { img: "images/cena-02-treno-transicao.webp", video: "videos/cena-02-treno-transicao-03.mp4", trilha: "audio/trilha-02.MP3" },\
+&#x20; "cena4->cena5a": { img: "images/rota-a-rio.webp",              video: "videos/cena-04-rota-a-rio-transicao-5a.mp4", trilha: "audio/trilha-04.MP3" },\
+&#x20; "cena4->cena5b": { img: "images/rota-b-cabana.webp",           video: "videos/cena-04-rota-b-cabana-5b.mp4", trilha: "audio/trilha-05.MP3" },\
+};\
+\
+// Cenas com gatilho de pergunta real antes de avançar (transições e cena 11->12 não têm gatilho)\
+const CENAS_COM_GATILHO = new Set(["cena3", "cena8"]);\
+\
+const TEMPO_MINIMO_CENA_VISIVEL_MS = 7000;\
+const JANELA_GATILHO_PERGUNTA_MS = 6500;\
+const DURACAO_PADRAO_VIDEO_MS = 8000;\
+const ESPERA_APOS_FALA_CENA11_MS = 3000;\
+const DURACAO_CENA12_MS = 8000;\
+\
+// Estados de controle da cena: "narrando" | "aguardando_interacao" | "pronto_para_avancar"\
+const estado = {\
+&#x20; tela: "inicio",\
+&#x20; cena: "cena1",\
+&#x20; cenaDestino: "cena1",\
+&#x20; nomeCrianca: "",\
+&#x20; faixaEtaria: "4-6",\
+&#x20; rotaAtual: null,\
+&#x20; execucao: 1,\
+&#x20; estrelaRecuperada: false,\
+&#x20; noelEstado: "aguardando",\
+&#x20; cenaControleState: "narrando",\
+&#x20; ganchoCenaApresentado: false,\
+&#x20; interacaoRecebidaNaCena: false,\
+&#x20; cenaLiberadaDesdeEm: 0,\
+&#x20; cenaVisivelDesdeEm: 0,\
+&#x20; cenaVisivelAtiva: "",\
+&#x20; avancoPendente: null,\
+&#x20; briefingPendenteCena: "",\
+&#x20; aguardandoPrimeiraFalaCena: "",\
+&#x20; falaCena11Iniciada: false,\
+&#x20; carregandoCena1: false,\
+&#x20; somAtivo: true,\
+&#x20; emTransicaoVideo: false,\
+&#x20; ultimaTransicaoInfo: "",\
+&#x20; tokenTroca: 0,\
+&#x20; timerLimiteVideo: null,\
+&#x20; onendedVideo: null,\
+&#x20; timerPermanenciaCena: null,\
+&#x20; timerTransicao: null,\
+&#x20; timerBriefingPosFala: null,\
+&#x20; timerEncerramentoCena11: null,\
+&#x20; timerFimCena12: null,\
+&#x20; timerAnimacaoCena12: null,\
+&#x20; timerCutucarResposta: null,\
+&#x20; encerramentoEmAndamento: false,\
+&#x20; criancaFalouRecentemente: false,\
+};\
+\
+function obterDiretrizFaixaEtaria() {\
+&#x20; return FAIXAS_ETARIAS[estado.faixaEtaria] || FAIXAS_ETARIAS["4-6"];\
+}\
+\
+function montarCampoFaixaEtariaNoInicio() {\
+&#x20; const form = $("form-inicio");\
+&#x20; const inputNome = $("nome-crianca");\
+&#x20; if (!form || !inputNome || $("faixa-etaria")) return;\
+\
+&#x20; const bloco = document.createElement("div");\
+&#x20; bloco.id = "campo-faixa-etaria-wrap";\
+&#x20; bloco.style.marginTop = "12px";\
+\
+&#x20; const label = document.createElement("label");\
+&#x20; label.setAttribute("for", "faixa-etaria");\
+&#x20; label.textContent = "Idade da criança";\
+&#x20; label.style.display = "block";\
+&#x20; label.style.marginBottom = "6px";\
+\
+&#x20; const select = document.createElement("select");\
+&#x20; select.id = "faixa-etaria";\
+&#x20; select.name = "faixaEtaria";\
+&#x20; select.style.width = "100%";\
+&#x20; select.style.padding = "10px 12px";\
+&#x20; select.style.borderRadius = "10px";\
+&#x20; select.style.border = "1px solid rgba(255,255,255,0.22)";\
+&#x20; select.style.background = "rgba(11, 25, 56, 0.85)";\
+&#x20; select.style.color = "#ffffff";\
+\
+&#x20; Object.entries(FAIXAS_ETARIAS).forEach(([chave, cfg]) => {\
+&#x20;   const opt = document.createElement("option");\
+&#x20;   opt.value = chave;\
+&#x20;   opt.textContent = cfg.rotulo;\
+&#x20;   if (chave === estado.faixaEtaria) opt.selected = true;\
+&#x20;   select.appendChild(opt);\
+&#x20; });\
+\
+&#x20; const dica = document.createElement("p");\
+&#x20; dica.id = "dica-faixa-etaria";\
+&#x20; dica.textContent = "A idade ajuda o Papai Noel a adaptar a conversa e as perguntas ao jeito da criança.";\
+&#x20; dica.style.margin = "6px 0 0";\
+&#x20; dica.style.fontSize = "0.85rem";\
+&#x20; dica.style.lineHeight = "1.35";\
+&#x20; dica.style.opacity = "0.88";\
+\
+&#x20; select.addEventListener("change", () => {\
+&#x20;   estado.faixaEtaria = select.value;\
+&#x20; });\
+\
+&#x20; bloco.append(label, select, dica);\
+\
+&#x20; const containerDoNome = inputNome.closest("div") || inputNome.parentElement;\
+&#x20; if (containerDoNome && containerDoNome.parentElement === form) {\
+&#x20;   containerDoNome.insertAdjacentElement("afterend", bloco);\
+&#x20; } else {\
+&#x20;   inputNome.insertAdjacentElement("afterend", bloco);\
+&#x20; }\
+}\
+\
+function rastro(evento, extra = {}) {\
+&#x20; try {\
+&#x20;   fetch("/api/evento", {\
+&#x20;     method: "POST",\
+&#x20;     keepalive: true,\
+&#x20;     headers: { "Content-Type": "application/json" },\
+&#x20;     body: JSON.stringify({\
+&#x20;       projeto: PROJETO,\
+&#x20;       evento,\
+&#x20;       faixaEtaria: estado.faixaEtaria,\
+&#x20;       cenaVisivel: estado.cena,\
+&#x20;       cenaDestino: estado.cenaDestino,\
+&#x20;       ...extra,\
+&#x20;     }),\
+&#x20;   }).catch(() => {});\
+&#x20; } catch {}\
+}\
+\
+function limparMidiaVideoTransicao() {\
+&#x20; if (estado.timerLimiteVideo) {\
+&#x20;   clearTimeout(estado.timerLimiteVideo);\
+&#x20;   estado.timerLimiteVideo = null;\
+&#x20; }\
+&#x20; const vidEl = $("cenario-video");\
+&#x20; if (vidEl && estado.onendedVideo && vidEl.onended === estado.onendedVideo) {\
+&#x20;   vidEl.onended = null;\
+&#x20; }\
+&#x20; estado.onendedVideo = null;\
+}\
+\
+function limparTimerCutucarResposta() {\
+&#x20; if (estado.timerCutucarResposta) {\
+&#x20;   clearTimeout(estado.timerCutucarResposta);\
+&#x20;   estado.timerCutucarResposta = null;\
+&#x20; }\
+}\
+\
+function limparAvancoPendente() {\
+&#x20; estado.avancoPendente = null;\
+&#x20; if (estado.timerPermanenciaCena) {\
+&#x20;   clearTimeout(estado.timerPermanenciaCena);\
+&#x20;   estado.timerPermanenciaCena = null;\
+&#x20; }\
+}\
+\
+function limparTimersEncerramento() {\
+&#x20; estado.tokenTroca += 1;\
+&#x20; limparMidiaVideoTransicao();\
+&#x20; limparTimerCutucarResposta();\
+&#x20; limparAvancoPendente();\
+&#x20; estado.briefingPendenteCena = "";\
+&#x20; if (estado.timerBriefingPosFala) {\
+&#x20;   clearTimeout(estado.timerBriefingPosFala);\
+&#x20;   estado.timerBriefingPosFala = null;\
+&#x20; }\
+&#x20; if (estado.timerTransicao) {\
+&#x20;   clearTimeout(estado.timerTransicao);\
+&#x20;   estado.timerTransicao = null;\
+&#x20; }\
+&#x20; if (estado.timerEncerramentoCena11) {\
+&#x20;   clearTimeout(estado.timerEncerramentoCena11);\
+&#x20;   estado.timerEncerramentoCena11 = null;\
+&#x20; }\
+&#x20; if (estado.timerFimCena12) {\
+&#x20;   clearTimeout(estado.timerFimCena12);\
+&#x20;   estado.timerFimCena12 = null;\
+&#x20; }\
+&#x20; if (estado.timerAnimacaoCena12) {\
+&#x20;   clearTimeout(estado.timerAnimacaoCena12);\
+&#x20;   estado.timerAnimacaoCena12 = null;\
+&#x20; }\
+}\
+\
+function registrarInteracaoDaCrianca() {\
+&#x20; const jaRegistrada = estado.interacaoRecebidaNaCena;\
+&#x20; estado.interacaoRecebidaNaCena = true;\
+&#x20; if (!jaRegistrada && running && ready && estado.tela === "aventura") {\
+&#x20;   rastro("crianca_respondeu", { cena: estado.cena });\
+&#x20; }\
+&#x20; if (estado.cenaControleState === "aguardando_interacao") {\
+&#x20;   estado.cenaControleState = "pronto_para_avancar";\
+&#x20; }\
+&#x20; if (estado.avancoPendente) {\
+&#x20;   agendarExecucaoAvancoPendente();\
+&#x20; }\
+}\
+\
+function agendarCutucadaSeNoelFicarMudo() {\
+&#x20; limparTimerCutucarResposta();\
+&#x20; if (!running || !ready || estado.cena === "cena11" || estado.cena === "cena12") return;\
+&#x20; if (estado.emTransicaoVideo || estado.avancoPendente || estado.briefingPendenteCena) return;\
+&#x20; estado.timerCutucarResposta = setTimeout(() => {\
+&#x20;   estado.timerCutucarResposta = null;\
+&#x20;   if (!running || !ready) return;\
+&#x20;   if (estado.emTransicaoVideo || estado.avancoPendente || estado.briefingPendenteCena) return;\
+&#x20;   if (sources.length === 0 && estado.noelEstado === "ouvindo" && estado.criancaFalouRecentemente) {\
+&#x20;     estado.criancaFalouRecentemente = false;\
+&#x20;     const faixa = obterDiretrizFaixaEtaria();\
+&#x20;     const reforco = estado.cena === "cena3"\
+&#x20;       ? \`Fale SEMPRE em português do Brasil. ${faixa.diretriz} [CENA VISÍVEL AGORA: cena3] Reaja ao que a criança disse e pergunte claramente: "Podemos ir lá ver?".\`\
+&#x20;       : estado.cena === "cena8"\
+&#x20;         ? \`Fale SEMPRE em português do Brasil. ${faixa.diretriz} [CENA VISÍVEL AGORA: cena8] Reaja ao que a criança disse e pergunte claramente: "Podemos levar essa estrela para a oficina dos duendes?".\`\
+&#x20;         : estado.cena === "cena4"\
+&#x20;           ? \`Fale SEMPRE em português do Brasil. ${faixa.diretriz} [CENA VISÍVEL AGORA: cena4] Estamos na Cena 4 com os dois caminhos na tela (A = animaizinhos, B = cabana). Pergunte qual caminho a criança escolhe sem repetir o que já disse.\`\
+&#x20;           : estado.cena === "cena9"\
+&#x20;             ? \`Fale SEMPRE em português do Brasil. ${faixa.diretriz} [CENA VISÍVEL AGORA: cena9] Estamos na Cena 9 na oficina com os duendes. Reaja ao que a criança disse e pergunte sobre o Natal dela e qual presente especial gostaria de ganhar.\`\
+&#x20;             : \`Fale SEMPRE em português do Brasil. ${faixa.diretriz} [CENA VISÍVEL AGORA: ${estado.cena}] Reaja de forma natural ao que a criança disse na ${estado.cena} sem repetir frases anteriores.\`;\
+&#x20;     enviaContextoAoModelo(reforco);\
+&#x20;   }\
+&#x20; }, 3600);\
+}\
+\
+// --- Trilhas de cena (\`audio/\*.MP3\`) com volume constante (sem ducking automático) ---\
+let trilhaAudio = null, trilhaAtualSrc = "";\
+\
+function volumeConstanteTrilha() {\
+&#x20; return estado.somAtivo ? 1 : 0;\
+}\
+\
+function aplicarVolumeTrilha() {\
+&#x20; if (!trilhaAudio) return;\
+&#x20; trilhaAudio.volume = volumeConstanteTrilha();\
+}\
+\
+function atualizarVolumePorFalaNoel() {\
+&#x20; aplicarVolumeTrilha();\
+}\
+\
+function tocarTrilhaDaCena(caminhoTrilha) {\
+&#x20; if (!caminhoTrilha || !estado.somAtivo || estado.tela !== "aventura") {\
+&#x20;   if (trilhaAudio) trilhaAudio.pause();\
+&#x20;   return;\
+&#x20; }\
+\
+&#x20; if (!trilhaAudio) {\
+&#x20;   trilhaAudio = new Audio();\
+&#x20;   trilhaAudio.loop = true;\
+&#x20;   trilhaAudio.preload = "auto";\
+&#x20;   trilhaAudio.addEventListener("error", () => {\
+&#x20;     trilhaAtualSrc = "";\
+&#x20;   });\
+&#x20;   trilhaAudio.addEventListener("ended", () => {\
+&#x20;     const cfgAtual = CENAS[estado.cena];\
+&#x20;     if (cfgAtual && cfgAtual.trilha && cfgAtual.trilha === trilhaAtualSrc && estado.somAtivo && estado.tela === "aventura") {\
+&#x20;       trilhaAudio.currentTime = 0;\
+&#x20;       trilhaAudio.play().catch(() => {});\
+&#x20;     }\
+&#x20;   });\
+&#x20; }\
+\
+&#x20; aplicarVolumeTrilha();\
+\
+&#x20; if (trilhaAtualSrc !== caminhoTrilha) {\
+&#x20;   trilhaAtualSrc = caminhoTrilha;\
+&#x20;   trilhaAudio.src = caminhoTrilha;\
+&#x20;   trilhaAudio.load();\
+&#x20; }\
+\
+&#x20; if (trilhaAudio.paused) {\
+&#x20;   trilhaAudio.play().catch(() => {});\
+&#x20; }\
+}\
+\
+function alternarSom() {\
+&#x20; estado.somAtivo = !estado.somAtivo;\
+&#x20; const btn = $("btn-toggle-som");\
+&#x20; const icone = $("icone-som");\
+&#x20; if (btn) {\
+&#x20;   btn.classList.toggle("ativo", estado.somAtivo);\
+&#x20;   btn.classList.toggle("mudo", !estado.somAtivo);\
+&#x20;   btn.setAttribute("aria-pressed", String(estado.somAtivo));\
+&#x20; }\
+&#x20; if (icone) icone.textContent = estado.somAtivo ? "♪" : "✕";\
+\
+&#x20; if (estado.somAtivo) {\
+&#x20;   const trilhaCena = (CENAS[estado.cena] && CENAS[estado.cena].trilha) || "";\
+&#x20;   tocarTrilhaDaCena(trilhaCena);\
+&#x20; } else if (trilhaAudio) {\
+&#x20;   trilhaAudio.pause();\
+&#x20; }\
+}\
+\
+function dispararReacaoVisual(clientX, clientY, celebracao = false) {\
+&#x20; const el = $("reacao-toque");\
+&#x20; if (!el) return;\
+&#x20; const rect = $("cenario-container")?.getBoundingClientRect();\
+&#x20; if (rect && typeof clientX === "number" && typeof clientY === "number") {\
+&#x20;   const px = Math.max(5, Math.min(95, ((clientX - rect.left) / rect.width) \* 100));\
+&#x20;   const py = Math.max(5, Math.min(95, ((clientY - rect.top) / rect.height) \* 100));\
+&#x20;   el.style.setProperty("--toque-x", \`${px.toFixed(1)}%\`);\
+&#x20;   el.style.setProperty("--toque-y", \`${py.toFixed(1)}%\`);\
+&#x20; } else {\
+&#x20;   el.style.setProperty("--toque-x", "50%");\
+&#x20;   el.style.setProperty("--toque-y", "45%");\
+&#x20; }\
+\
+&#x20; el.classList.remove("pulso");\
+&#x20; void el.offsetWidth;\
+&#x20; el.classList.add("pulso");\
+\
+&#x20; if (celebracao) {\
+&#x20;   const midiaAtiva = !$("cenario-video").hidden ? $("cenario-video") : $("cenario-img");\
+&#x20;   midiaAtiva.classList.add("comemoracao");\
+&#x20;   setTimeout(() => midiaAtiva.classList.remove("comemoracao"), 1400);\
+&#x20; }\
+\
+&#x20; setTimeout(() => el.classList.remove("pulso"), 550);\
+}\
+\
+function noelEstaFalandoAgora() {\
+&#x20; if (estado.noelEstado === "falando" || sources.length > 0) return true;\
+&#x20; if (playCtx && nextTime > playCtx.currentTime + 0.02) return true;\
+&#x20; return false;\
+}\
+\
+function despacharBriefingCenaVisivelSePronto(idCena, instrucaoExtra = "") {\
+&#x20; if (!idCena || estado.cena !== idCena || estado.emTransicaoVideo) return false;\
+&#x20; if (noelEstaFalandoAgora()) {\
+&#x20;   estado.briefingPendenteCena = idCena;\
+&#x20;   if (!estado.timerBriefingPosFala) {\
+&#x20;     const esperaMs = playCtx\
+&#x20;       ? Math.max(250, (nextTime - playCtx.currentTime) \* 1000 + 80)\
+&#x20;       : 400;\
+&#x20;     estado.timerBriefingPosFala = setTimeout(() => {\
+&#x20;       estado.timerBriefingPosFala = null;\
+&#x20;       if (estado.briefingPendenteCena === idCena) {\
+&#x20;         despacharBriefingCenaVisivelSePronto(idCena);\
+&#x20;       }\
+&#x20;     }, esperaMs);\
+&#x20;   }\
+&#x20;   return false;\
+&#x20; }\
+\
+&#x20; estado.briefingPendenteCena = "";\
+&#x20; if (estado.timerBriefingPosFala) {\
+&#x20;   clearTimeout(estado.timerBriefingPosFala);\
+&#x20;   estado.timerBriefingPosFala = null;\
+&#x20; }\
+\
+&#x20; if (!running || !ready || estado.tela !== "aventura") return false;\
+\
+&#x20; const faixa = obterDiretrizFaixaEtaria();\
+&#x20; const baseBriefing = BRIEFING_CENA[idCena] || instrucaoExtra;\
+&#x20; if (!baseBriefing) return false;\
+\
+&#x20; const textoFinal = \`Fale SEMPRE em português do Brasil (pt-BR). [CENA VISÍVEL AGORA: ${idCena}] ${faixa.diretriz} ${baseBriefing}\`;\
+&#x20; estado.aguardandoPrimeiraFalaCena = idCena;\
+&#x20; enviaContextoAoModelo(textoFinal);\
+&#x20; rastro("briefing_enviado", { cena: idCena });\
+&#x20; return true;\
+}\
+\
+function setEstadoNoel(novo) {\
+&#x20; const anterior = estado.noelEstado;\
+&#x20; estado.noelEstado = novo;\
+\
+&#x20; if (novo === "falando") {\
+&#x20;   estado.cenaControleState = "narrando";\
+&#x20;   if (estado.aguardandoPrimeiraFalaCena && estado.aguardandoPrimeiraFalaCena === estado.cena && !estado.emTransicaoVideo) {\
+&#x20;     const cenaFalada = estado.aguardandoPrimeiraFalaCena;\
+&#x20;     estado.aguardandoPrimeiraFalaCena = "";\
+&#x20;     rastro("primeira_fala_cena", { cena: cenaFalada });\
+&#x20;   }\
+&#x20;   if (CENAS_COM_GATILHO.has(estado.cena)) {\
+&#x20;     estado.ganchoCenaApresentado = true;\
+&#x20;   }\
+&#x20;   if (estado.cena === "cena11") {\
+&#x20;     estado.falaCena11Iniciada = true;\
+&#x20;   }\
+&#x20;   estado.criancaFalouRecentemente = false;\
+&#x20;   limparTimerCutucarResposta();\
+&#x20; } else if (anterior === "falando" && novo === "ouvindo") {\
+&#x20;   if (CENAS_COM_GATILHO.has(estado.cena) && !estado.cenaLiberadaDesdeEm) {\
+&#x20;     estado.cenaLiberadaDesdeEm = Date.now();\
+&#x20;   }\
+&#x20;   estado.cenaControleState = estado.interacaoRecebidaNaCena\
+&#x20;     ? "pronto_para_avancar"\
+&#x20;     : "aguardando_interacao";\
+\
+&#x20;   if (estado.briefingPendenteCena && estado.briefingPendenteCena === estado.cena && !estado.emTransicaoVideo) {\
+&#x20;     despacharBriefingCenaVisivelSePronto(estado.cena);\
+&#x20;   }\
+\
+&#x20;   if (estado.avancoPendente) {\
+&#x20;     agendarExecucaoAvancoPendente();\
+&#x20;   }\
+&#x20; }\
+\
+&#x20; atualizarVolumePorFalaNoel(novo === "falando");\
+&#x20; const el = $("noel-avatar");\
+&#x20; if (!el) return;\
+&#x20; el.classList.remove("estado-falando", "estado-ouvindo", "estado-aguardando");\
+&#x20; el.classList.add(\`estado-${novo}\`);\
+&#x20; if (estado.carregandoCena1 && (novo === "falando" || novo === "ouvindo")) {\
+&#x20;   setLoadingCena1(false);\
+&#x20; }\
+}\
+\
+function setLoadingCena1(ativo) {\
+&#x20; estado.carregandoCena1 = Boolean(ativo);\
+&#x20; const el = $("loading-natalino");\
+&#x20; if (el) el.hidden = !ativo;\
+}\
+\
+function mostrarTela(nomeTela) {\
+&#x20; estado.tela = nomeTela;\
+&#x20; document.body.dataset.estado = nomeTela;\
+&#x20; $("tela-inicio").hidden = nomeTela !== "inicio";\
+&#x20; $("tela-aventura").hidden = nomeTela !== "aventura";\
+&#x20; $("tela-final-cvi").hidden = nomeTela !== "final-cvi";\
+&#x20; if (nomeTela === "aventura") {\
+&#x20;   const trilhaCena = (CENAS[estado.cena] && CENAS[estado.cena].trilha) || "";\
+&#x20;   tocarTrilhaDaCena(trilhaCena);\
+&#x20; } else if (trilhaAudio) {\
+&#x20;   trilhaAudio.pause();\
+&#x20; }\
+}\
+\
+function limparDestaqueRotas() {\
+&#x20; const a = $("btn-rota-a");\
+&#x20; const b = $("btn-rota-b");\
+&#x20; if (a) a.classList.remove("destacado", "atenuado");\
+&#x20; if (b) b.classList.remove("destacado", "atenuado");\
+}\
+\
+function destacarRotaVisual(rota) {\
+&#x20; const r = String(rota || "").toUpperCase();\
+&#x20; const a = $("btn-rota-a");\
+&#x20; const b = $("btn-rota-b");\
+&#x20; if (!a || !b) return;\
+&#x20; if (r === "A") {\
+&#x20;   a.classList.add("destacado");\
+&#x20;   a.classList.remove("atenuado");\
+&#x20;   b.classList.add("atenuado");\
+&#x20;   b.classList.remove("destacado");\
+&#x20; } else if (r === "B") {\
+&#x20;   b.classList.add("destacado");\
+&#x20;   b.classList.remove("atenuado");\
+&#x20;   a.classList.add("atenuado");\
+&#x20;   a.classList.remove("destacado");\
+&#x20; } else {\
+&#x20;   limparDestaqueRotas();\
+&#x20; }\
+}\
+\
+function exibirMidiaConfig(cfg, loopVideo = true) {\
+&#x20; const imgEl = $("cenario-img");\
+&#x20; const vidEl = $("cenario-video");\
+&#x20; const temVideo = Boolean(cfg && cfg.video);\
+\
+&#x20; if (temVideo) {\
+&#x20;   imgEl.hidden = true;\
+&#x20;   vidEl.hidden = false;\
+&#x20;   vidEl.loop = loopVideo;\
+&#x20;   if (vidEl.getAttribute("src") !== cfg.video) {\
+&#x20;     vidEl.src = cfg.video;\
+&#x20;     vidEl.load();\
+&#x20;   }\
+&#x20;   vidEl.play().catch(() => {});\
+&#x20; } else {\
+&#x20;   vidEl.pause();\
+&#x20;   vidEl.hidden = true;\
+&#x20;   imgEl.hidden = false;\
+&#x20;   if (cfg && cfg.img && imgEl.getAttribute("src") !== cfg.img) {\
+&#x20;     imgEl.src = cfg.img;\
+&#x20;   }\
+&#x20; }\
+}\
+\
+// --- Overlay dinâmico da Cena 12 ("Obrigado pela ajuda, [nome]!") ---\
+function obterOuCriarOverlayCena12() {\
+&#x20; let overlay = $("overlay-cena12");\
+&#x20; if (overlay) return overlay;\
+\
+&#x20; const container = $("cenario-container");\
+&#x20; if (!container) return null;\
+\
+&#x20; overlay = document.createElement("div");\
+&#x20; overlay.id = "overlay-cena12";\
+&#x20; overlay.className = "overlay-cena12";\
+&#x20; overlay.hidden = true;\
+\
+&#x20; overlay.innerHTML = \`\
+&#x20;   \<svg class="cena12-palco-svg" viewBox="-160 -70 320 90" aria-hidden="true">\
+&#x20;     \<path class="cena12-trilha-svg" d="M -130 -18 Q -65 -46 0 -28 T 125 -14" />\
+&#x20;     \<g class="cena12-estrela-guia">\
+&#x20;       \<polygon points="0,-16 4.7,-5.2 16,-4.8 7.2,2.2 10.2,13.2 0,6.8 -10.2,13.2 -7.2,2.2 -16,-4.8 -4.7,-5.2" fill="#ffe08a" stroke="#f5b942" stroke-width="1.2" />\
+&#x20;       \<g class="cena12-olho" fill="#0b1938">\
+&#x20;         \<circle cx="-3.5" cy="-1.5" r="1.4" />\
+&#x20;         \<circle cx="3.5" cy="-1.5" r="1.4" />\
+&#x20;       \</g>\
+&#x20;     \</g>\
+&#x20;   \</svg>\
+&#x20;   \<div class="cena12-texto-wrap">\
+&#x20;     \<div id="texto-cena12-animado" class="cena12-frase">\</div>\
+&#x20;   \</div>\
+&#x20; \`;\
+\
+&#x20; container.appendChild(overlay);\
+&#x20; return overlay;\
+}\
+\
+function esconderOverlayCena12() {\
+&#x20; const overlay = $("overlay-cena12");\
+&#x20; if (overlay) {\
+&#x20;   overlay.hidden = true;\
+&#x20;   overlay.classList.remove("despedindo");\
+&#x20; }\
+}\
+\
+function iniciarAnimacaoCena12() {\
+&#x20; const overlay = obterOuCriarOverlayCena12();\
+&#x20; const fraseEl = $("texto-cena12-animado");\
+&#x20; if (!overlay || !fraseEl) return;\
+\
+&#x20; const nomeLimpo = (estado.nomeCrianca || "").trim();\
+&#x20; const mensagem = nomeLimpo ? \`Obrigado pela ajuda, ${nomeLimpo}!\` : "Obrigado pela ajuda!";\
+\
+&#x20; overlay.hidden = false;\
+&#x20; overlay.classList.remove("despedindo");\
+&#x20; fraseEl.classList.remove("sumindo");\
+&#x20; fraseEl.innerHTML = "";\
+\
+&#x20; const duracaoEscritaMs = 3800;\
+&#x20; const caracteres = Array.from(mensagem);\
+&#x20; const passoMs = Math.max(45, Math.floor(duracaoEscritaMs / Math.max(1, caracteres.length)));\
+\
+&#x20; caracteres.forEach((char, idx) => {\
+&#x20;   const span = document.createElement("span");\
+&#x20;   span.className = "cena12-letra";\
+&#x20;   span.style.animationDelay = \`${idx \* passoMs}ms\`;\
+&#x20;   span.textContent = char === " " ? "\u00A0" : char;\
+&#x20;   fraseEl.appendChild(span);\
+&#x20; });\
+\
+&#x20; estado.timerAnimacaoCena12 = setTimeout(() => {\
+&#x20;   fraseEl.classList.add("sumindo");\
+&#x20;   overlay.classList.add("despedindo");\
+&#x20; }, 4200);\
+}\
+\
+// Tempo restante até completar o piso de 7s de cena visível na tela (após transição concluída)\
+function tempoRestanteMinimoCenaAtualMs() {\
+&#x20; if (!estado.cenaVisivelDesdeEm || estado.cenaVisivelAtiva !== estado.cena) {\
+&#x20;   return 0;\
+&#x20; }\
+&#x20; const decorrido = Date.now() - estado.cenaVisivelDesdeEm;\
+&#x20; return Math.max(0, TEMPO_MINIMO_CENA_VISIVEL_MS - decorrido);\
+}\
+\
+// Gatilho de pergunta real nas cenas configuradas (Cena 3 e Cena 8), com timeout de segurança\
+function tempoRestanteGatilhoCenaAtualMs() {\
+&#x20; if (!CENAS_COM_GATILHO.has(estado.cena)) return 0;\
+&#x20; if (estado.interacaoRecebidaNaCena && estado.ganchoCenaApresentado) return 0;\
+&#x20; if (!estado.cenaLiberadaDesdeEm) {\
+&#x20;   return 800;\
+&#x20; }\
+&#x20; const decorrido = Date.now() - estado.cenaLiberadaDesdeEm;\
+&#x20; return Math.max(0, JANELA_GATILHO_PERGUNTA_MS - decorrido);\
+}\
+\
+function agendarExecucaoAvancoPendente() {\
+&#x20; if (!estado.avancoPendente) return;\
+&#x20; if (estado.timerPermanenciaCena) {\
+&#x20;   clearTimeout(estado.timerPermanenciaCena);\
+&#x20;   estado.timerPermanenciaCena = null;\
+&#x20; }\
+\
+&#x20; const restanteMinimoMs = tempoRestanteMinimoCenaAtualMs();\
+&#x20; const restanteGatilhoMs = tempoRestanteGatilhoCenaAtualMs();\
+&#x20; const falaRestanteMs = noelEstaFalandoAgora() && playCtx\
+&#x20;   ? Math.max(250, (nextTime - playCtx.currentTime) \* 1000)\
+&#x20;   : (noelEstaFalandoAgora() ? 500 : 0);\
+\
+&#x20; const esperaMs = Math.max(restanteMinimoMs, restanteGatilhoMs, falaRestanteMs);\
+&#x20; if (esperaMs <= 0) {\
+&#x20;   const pendente = estado.avancoPendente;\
+&#x20;   estado.avancoPendente = null;\
+&#x20;   estado.cenaControleState = "pronto_para_avancar";\
+&#x20;   executarTrocaCenaImediata(pendente.idCena, pendente.transicaoChave, pendente.aoConcluirEntrada);\
+&#x20;   return;\
+&#x20; }\
+\
+&#x20; estado.timerPermanenciaCena = setTimeout(() => {\
+&#x20;   estado.timerPermanenciaCena = null;\
+&#x20;   if (!estado.avancoPendente) return;\
+&#x20;   if (noelEstaFalandoAgora()) {\
+&#x20;     agendarExecucaoAvancoPendente();\
+&#x20;     return;\
+&#x20;   }\
+&#x20;   const pendente = estado.avancoPendente;\
+&#x20;   estado.avancoPendente = null;\
+&#x20;   estado.cenaControleState = "pronto_para_avancar";\
+&#x20;   executarTrocaCenaImediata(pendente.idCena, pendente.transicaoChave, pendente.aoConcluirEntrada);\
+&#x20; }, esperaMs);\
+}\
+\
+function executarTrocaCenaImediata(idCena, transicaoChave = "", aoConcluirEntrada = null) {\
+&#x20; const cfg = CENAS[idCena];\
+&#x20; if (!cfg) return "cena_invalida";\
+\
+&#x20; estado.tokenTroca += 1;\
+&#x20; const tokenAtual = estado.tokenTroca;\
+\
+&#x20; limparMidiaVideoTransicao();\
+&#x20; if (estado.timerTransicao) {\
+&#x20;   clearTimeout(estado.timerTransicao);\
+&#x20;   estado.timerTransicao = null;\
+&#x20; }\
+\
+&#x20; const cenaAnteriorVisivel = estado.cena;\
+&#x20; estado.cenaDestino = idCena;\
+&#x20; estado.emTransicaoVideo = false;\
+&#x20; estado.cenaControleState = "narrando";\
+&#x20; estado.interacaoRecebidaNaCena = false;\
+&#x20; estado.ganchoCenaApresentado = false;\
+&#x20; estado.cenaLiberadaDesdeEm = 0;\
+\
+&#x20; const imgEl = $("cenario-img");\
+&#x20; const vidEl = $("cenario-video");\
+&#x20; const transEl = $("transicao-cena");\
+&#x20; const chave = transicaoChave || \`${cenaAnteriorVisivel}->${idCena}\`;\
+&#x20; const transCfg = TRANSICOES[chave];\
+&#x20; const trilhaDestino = (transCfg && transCfg.trilha) || cfg.trilha || "";\
+&#x20; tocarTrilhaDaCena(trilhaDestino);\
+\
+&#x20; estado.ultimaTransicaoInfo = \`chave=${chave} | achou=${Boolean(transCfg)} | vid=${(transCfg && transCfg.video) || "-"} | img=${(transCfg && transCfg.img) || "-"}\`;\
+\
+&#x20; if (transEl) transEl.classList.add("ativa");\
+&#x20; imgEl.classList.add("transicionando");\
+&#x20; vidEl.classList.add("transicionando");\
+\
+&#x20; const concluirCena = () => {\
+&#x20;   if (tokenAtual !== estado.tokenTroca) return;\
+&#x20;   limparMidiaVideoTransicao();\
+&#x20;   estado.cena = idCena;\
+&#x20;   estado.cenaDestino = idCena;\
+&#x20;   estado.emTransicaoVideo = false;\
+&#x20;   estado.cenaVisivelAtiva = idCena;\
+&#x20;   estado.cenaVisivelDesdeEm = Date.now();\
+&#x20;   estado.interacaoRecebidaNaCena = false;\
+&#x20;   estado.ganchoCenaApresentado = false;\
+&#x20;   estado.cenaLiberadaDesdeEm = 0;\
+\
+&#x20;   tocarTrilhaDaCena(cfg.trilha || "");\
+&#x20;   exibirMidiaConfig(cfg, true);\
+&#x20;   $("efeito-luz").classList.toggle("intenso", Boolean(cfg.brilhoIntenso));\
+&#x20;   $("overlay-escolha").hidden = !cfg.escolhaRota;\
+&#x20;   if (cfg.escolhaRota) limparDestaqueRotas();\
+&#x20;   $("overlay-estrela").hidden = !cfg.interacaoEstrela || estado.estrelaRecuperada;\
+&#x20;   $("overlay-repetir").hidden = !cfg.escolhaRepetir;\
+\
+&#x20;   if (cfg.mensagemFinalEstrela) {\
+&#x20;     iniciarAnimacaoCena12();\
+&#x20;   } else {\
+&#x20;     esconderOverlayCena12();\
+&#x20;   }\
+\
+&#x20;   requestAnimationFrame(() => {\
+&#x20;     if (tokenAtual !== estado.tokenTroca) return;\
+&#x20;     imgEl.classList.remove("transicionando");\
+&#x20;     vidEl.classList.remove("transicionando");\
+&#x20;     if (transEl) {\
+&#x20;       setTimeout(() => {\
+&#x20;         if (tokenAtual === estado.tokenTroca) transEl.classList.remove("ativa");\
+&#x20;       }, 380);\
+&#x20;     }\
+&#x20;   });\
+\
+&#x20;   rastro("concluir_cena", { cena: idCena, transicao: chave });\
+\
+&#x20;   if (typeof aoConcluirEntrada === "function") {\
+&#x20;     aoConcluirEntrada();\
+&#x20;   } else if (idCena !== "cena1" && idCena !== "cena11" && idCena !== "cena12") {\
+&#x20;     despacharBriefingCenaVisivelSePronto(idCena);\
+&#x20;   }\
+&#x20; };\
+\
+&#x20; rastro("inicio_transicao", { de: cenaAnteriorVisivel, para: idCena, transicao: chave, temTransicao: Boolean(transCfg) });\
+\
+&#x20; estado.timerTransicao = setTimeout(() => {\
+&#x20;   if (tokenAtual !== estado.tokenTroca) return;\
+&#x20;   estado.timerTransicao = null;\
+&#x20;   if (transCfg && (transCfg.video || transCfg.img)) {\
+&#x20;     estado.emTransicaoVideo = true;\
+&#x20;     if (transCfg.video) {\
+&#x20;       imgEl.hidden = true;\
+&#x20;       vidEl.hidden = false;\
+&#x20;       vidEl.loop = false;\
+&#x20;       vidEl.src = transCfg.video;\
+&#x20;       vidEl.load();\
+&#x20;       vidEl.classList.remove("transicionando");\
+\
+&#x20;       const encerrarTransicao = () => {\
+&#x20;         if (tokenAtual !== estado.tokenTroca) return;\
+&#x20;         limparMidiaVideoTransicao();\
+&#x20;         concluirCena();\
+&#x20;       };\
+\
+&#x20;       estado.onendedVideo = encerrarTransicao;\
+&#x20;       vidEl.onended = encerrarTransicao;\
+&#x20;       estado.timerLimiteVideo = setTimeout(encerrarTransicao, DURACAO_PADRAO_VIDEO_MS + 600);\
+&#x20;       vidEl.play().catch(() => {\
+&#x20;         if (tokenAtual === estado.tokenTroca) {\
+&#x20;           estado.timerLimiteVideo = setTimeout(encerrarTransicao, DURACAO_PADRAO_VIDEO_MS);\
+&#x20;         }\
+&#x20;       });\
+&#x20;     } else {\
+&#x20;       vidEl.pause();\
+&#x20;       vidEl.hidden = true;\
+&#x20;       imgEl.hidden = false;\
+&#x20;       imgEl.src = transCfg.img;\
+&#x20;       imgEl.classList.remove("transicionando");\
+&#x20;       estado.ultimaTransicaoInfo += " [EXIBINDO IMG TRANSICAO 1.8s]";\
+&#x20;       estado.timerTransicao = setTimeout(() => {\
+&#x20;         if (tokenAtual === estado.tokenTroca) concluirCena();\
+&#x20;       }, 1800);\
+&#x20;     }\
+&#x20;   } else {\
+&#x20;     concluirCena();\
+&#x20;   }\
+&#x20; }, 200);\
+\
+&#x20; return \`ok. Transição iniciada para ${idCena}; aguarde [CENA VISÍVEL AGORA: ${idCena}].\`;\
+}\
+\
+function aplicarCena(idCena, forcar = false, transicaoChave = "", aoConcluirEntrada = null) {\
+&#x20; const cfg = CENAS[idCena];\
+&#x20; if (!cfg) return "cena_invalida";\
+\
+&#x20; if (forcar) {\
+&#x20;   limparAvancoPendente();\
+&#x20;   return executarTrocaCenaImediata(idCena, transicaoChave, aoConcluirEntrada);\
+&#x20; }\
+\
+&#x20; if (estado.cena !== idCena) {\
+&#x20;   const idxAtual = ORDEM_CENAS.indexOf(estado.cena);\
+&#x20;   const idxDestino = ORDEM_CENAS.indexOf(idCena);\
+&#x20;   if (idxAtual >= 0 && idxDestino >= 0 && idxDestino < idxAtual) {\
+&#x20;     return \`bloqueado_retrocesso_atual\_${estado.cena}\`;\
+&#x20;   }\
+\
+&#x20;   estado.cenaDestino = idCena;\
+&#x20;   estado.avancoPendente = { idCena, transicaoChave, aoConcluirEntrada };\
+&#x20;   const restanteMs = tempoRestanteMinimoCenaAtualMs();\
+&#x20;   const restanteGatilhoMs = tempoRestanteGatilhoCenaAtualMs();\
+&#x20;   if (restanteMs > 0 || restanteGatilhoMs > 0 || noelEstaFalandoAgora()) {\
+&#x20;     agendarExecucaoAvancoPendente();\
+&#x20;     return \`aguardando_conclusao_e_minimo_na\_${estado.cena}\_para\_${idCena}\`;\
+&#x20;   }\
+&#x20; }\
+\
+&#x20; limparAvancoPendente();\
+&#x20; return executarTrocaCenaImediata(idCena, transicaoChave, aoConcluirEntrada);\
+}\
+\
+function resolverProximoPassoSeguro(cenaPedida) {\
+&#x20; if (estado.cena === "cena4") {\
+&#x20;   return { permitido: false, motivo: "aguarde_escolha_rota_A_ou_B" };\
+&#x20; }\
+&#x20; const esperado = PROXIMA_CENA_VALIDA[estado.cena];\
+&#x20; if (!esperado) {\
+&#x20;   return { permitido: false, motivo: "sem_proxima_cena_linear" };\
+&#x20; }\
+&#x20; if (cenaPedida && cenaPedida === esperado) {\
+&#x20;   return { permitido: true, destino: esperado };\
+&#x20; }\
+&#x20; const idxAtual = ORDEM_CENAS.indexOf(estado.cena);\
+&#x20; const idxPedido = ORDEM_CENAS.indexOf(cenaPedida);\
+&#x20; if (idxPedido > idxAtual) {\
+&#x20;   return { permitido: true, destino: esperado, corrigidoDe: cenaPedida };\
+&#x20; }\
+&#x20; return { permitido: true, destino: esperado };\
+}\
+\
+function escolherCaminho(rota) {\
+&#x20; const r = String(rota || "").toUpperCase();\
+&#x20; if (r !== "A" && r !== "B") return "rota_invalida";\
+&#x20; if (estado.cena !== "cena4") {\
+&#x20;   return \`aguarde_cena4_visivel_atual\_${estado.cena}\`;\
+&#x20; }\
+\
+&#x20; $("overlay-escolha").hidden = true;\
+&#x20; limparDestaqueRotas();\
+\
+&#x20; estado.rotaAtual = r;\
+&#x20; dispararReacaoVisual(null, null, true);\
+&#x20; rastro("interest_selected", { categoria: r === "A" ? "rota-a" : "rota-b", origem: "crianca" });\
+&#x20; const proxima = r === "A" ? "cena5a" : "cena5b";\
+\
+&#x20; setTimeout(() => {\
+&#x20;   aplicarCena(proxima, true, \`cena4->${proxima}\`);\
+&#x20; }, 220);\
+\
+&#x20; return \`ok. Caminho ${r} selecionado; transição iniciada para ${proxima}.\`;\
+}\
+\
+function recuperarEstrela() {\
+&#x20; if (estado.estrelaRecuperada) return;\
+&#x20; estado.estrelaRecuperada = true;\
+&#x20; $("overlay-estrela").hidden = true;\
+&#x20; dispararReacaoVisual(null, null, true);\
+&#x20; aplicarCena("cena8", true);\
+}\
+\
+function voltarParaCena1MantendoMemoria() {\
+&#x20; limparTimersEncerramento();\
+&#x20; estado.encerramentoEmAndamento = false;\
+&#x20; estado.falaCena11Iniciada = false;\
+&#x20; esconderOverlayCena12();\
+&#x20; estado.rotaAtual = null;\
+&#x20; estado.estrelaRecuperada = false;\
+&#x20; estado.execucao += 1;\
+&#x20; $("overlay-escolha").hidden = true;\
+&#x20; $("overlay-estrela").hidden = true;\
+&#x20; $("overlay-repetir").hidden = true;\
+&#x20; limparDestaqueRotas();\
+&#x20; setLoadingCena1(true);\
+&#x20; aplicarCena("cena1", true, "", () => {\
+&#x20;   const faixa = obterDiretrizFaixaEtaria();\
+&#x20;   estado.aguardandoPrimeiraFalaCena = "cena1";\
+&#x20;   enviaContextoAoModelo(\
+&#x20;     \`Fale SEMPRE em português do Brasil. [CENA VISÍVEL AGORA: cena1] ${faixa.diretriz} A criança voltou à Cena 1 na repetição número ${estado.execucao}. VOCÊ JÁ CONHECE ${estado.nomeCrianca} e já viveu aventuras com ela nesta sessão! NÃO repita apresentações formais nem faça as mesmas perguntas iniciais já feitas. Siga a ordem exata: Cena 1 -> Cena 2 -> Cena 3 -> Cena 4.\`\
+&#x20;   );\
+&#x20;   rastro("briefing_enviado", { cena: "cena1", repeticao: estado.execucao });\
+&#x20; });\
+}\
+\
+function aguardarConclusaoFalaCena11(callback) {\
+&#x20; let concluido = false;\
+&#x20; let timerChecagem = null;\
+&#x20; let timerSegurancaTotal = null;\
+&#x20; const inicioEspera = Date.now();\
+\
+&#x20; const finalizar = () => {\
+&#x20;   if (concluido) return;\
+&#x20;   concluido = true;\
+&#x20;   if (timerChecagem) clearInterval(timerChecagem);\
+&#x20;   if (timerSegurancaTotal) clearTimeout(timerSegurancaTotal);\
+&#x20;   callback();\
+&#x20; };\
+\
+&#x20; timerChecagem = setInterval(() => {\
+&#x20;   const decorrido = Date.now() - inicioEspera;\
+&#x20;   const falando = noelEstaFalandoAgora();\
+\
+&#x20;   if (!estado.falaCena11Iniciada && !falando && decorrido < 4500) {\
+&#x20;     return;\
+&#x20;   }\
+\
+&#x20;   if (!falando) {\
+&#x20;     finalizar();\
+&#x20;   }\
+&#x20; }, 180);\
+\
+&#x20; timerSegurancaTotal = setTimeout(finalizar, 14000);\
+}\
+\
+function irParaTelaFinalCvi() {\
+&#x20; limparTimersEncerramento();\
+&#x20; estado.encerramentoEmAndamento = false;\
+&#x20; estado.falaCena11Iniciada = false;\
+&#x20; esconderOverlayCena12();\
+&#x20; rastro("conversation_completed");\
+&#x20; encerrarVoz("usuario");\
+&#x20; const link = $("link-whatsapp-cvi");\
+&#x20; const url = link.dataset.urlOficial || WHATSAPP_URL_OFICIAL;\
+&#x20; if (url) {\
+&#x20;   link.href = url;\
+&#x20;   link.removeAttribute("aria-disabled");\
+&#x20; } else {\
+&#x20;   link.removeAttribute("href");\
+&#x20;   link.setAttribute("aria-disabled", "true");\
+&#x20; }\
+&#x20; mostrarTela("final-cvi");\
+}\
+\
+function iniciarCena12AposCena11() {\
+&#x20; encerrarVoz("usuario");\
+&#x20; mostrarTela("aventura");\
+\
+&#x20; aplicarCena("cena12", true, "", () => {\
+&#x20;   estado.timerFimCena12 = setTimeout(() => {\
+&#x20;     irParaTelaFinalCvi();\
+&#x20;   }, DURACAO_CENA12_MS);\
+&#x20; });\
+}\
+\
+function executarEncerramentoCena11e12() {\
+&#x20; if (estado.encerramentoEmAndamento) return;\
+&#x20; estado.encerramentoEmAndamento = true;\
+&#x20; estado.falaCena11Iniciada = false;\
+&#x20; $("overlay-repetir").hidden = true;\
+\
+&#x20; const nomeLimpo = (estado.nomeCrianca || "").trim();\
+&#x20; const falaDespedida = nomeLimpo\
+&#x20;   ? \`Feliz Natal, ${nomeLimpo}! Ho, ho, ho!\`\
+&#x20;   : "Feliz Natal! Ho, ho, ho!";\
+\
+&#x20; aplicarCena("cena11", true, "", () => {\
+&#x20;   if (ws && ws.readyState === WebSocket.OPEN && ready) {\
+&#x20;     const faixa = obterDiretrizFaixaEtaria();\
+&#x20;     estado.aguardandoPrimeiraFalaCena = "cena11";\
+&#x20;     enviaContextoAoModelo(\
+&#x20;       \`Fale SEMPRE em português do Brasil. [CENA VISÍVEL AGORA: cena11] ${faixa.diretriz} Agora estamos na Cena 11 (despedida no trenó). Fale exatamente e sem cortes: "${falaDespedida}"\`\
+&#x20;     );\
+&#x20;     rastro("briefing_enviado", { cena: "cena11" });\
+&#x20;   }\
+\
+&#x20;   aguardarConclusaoFalaCena11(() => {\
+&#x20;     estado.timerEncerramentoCena11 = setTimeout(() => {\
+&#x20;       iniciarCena12AposCena11();\
+&#x20;     }, ESPERA_APOS_FALA_CENA11_MS);\
+&#x20;   });\
+&#x20; });\
+}\
+\
+function reiniciarAventura() {\
+&#x20; limparTimersEncerramento();\
+&#x20; estado.encerramentoEmAndamento = false;\
+&#x20; voltarParaCena1MantendoMemoria();\
+}\
+\
+function encerrarParaCvi() {\
+&#x20; executarEncerramentoCena11e12();\
+}\
+\
+let ws = null, micStream = null, micCtx = null, playCtx = null, workletNode = null;\
+let nextTime = 0, sources = [], ready = false, running = false;\
+let queue = Promise.resolve();\
+let analisador = null, dadosAnalise = null, animando = false, suave = 0;\
+\
+const SILENCIO = new ArrayBuffer(1280);\
+const WORKLET_CODE = \`\
+class Cap extends AudioWorkletProcessor {\
+&#x20; constructor() { super(); this.ratio = sampleRate / 16000; this.pos = 0; this.buf = []; }\
+&#x20; process(inputs) {\
+&#x20;   const ch = inputs[0][0];\
+&#x20;   if (!ch) return true;\
+&#x20;   let i = this.pos;\
+&#x20;   for (; i < ch.length; i += this.ratio) {\
+&#x20;     const idx = Math.floor(i), frac = i - idx;\
+&#x20;     const a = ch[idx], b = idx + 1 < ch.length ? ch[idx + 1] : a;\
+&#x20;     this.buf.push(a + (b - a) \* frac);\
+&#x20;   }\
+&#x20;   this.pos = i - ch.length;\
+&#x20;   while (this.buf.length >= 640) {\
+&#x20;     const s = this.buf.splice(0, 640);\
+&#x20;     const out = new Int16Array(640);\
+&#x20;     for (let k = 0; k < 640; k++) out[k] = Math.max(-1, Math.min(1, s[k])) \* 0x7fff;\
+&#x20;     this.port.postMessage(out.buffer, [out.buffer]);\
+&#x20;   }\
+&#x20;   return true;\
+&#x20; }\
+}\
+registerProcessor("cap", Cap);\
+\`;\
+\
+function toB64(buf) {\
+&#x20; const u = new Uint8Array(buf);\
+&#x20; let s = "";\
+&#x20; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]);\
+&#x20; return btoa(s);\
+}\
+\
+function saidaAnalisador() {\
+&#x20; if (!analisador || analisador.context !== playCtx) {\
+&#x20;   analisador = playCtx.createAnalyser();\
+&#x20;   analisador.fftSize = 512;\
+&#x20;   analisador.connect(playCtx.destination);\
+&#x20;   dadosAnalise = new Uint8Array(analisador.fftSize);\
+&#x20; }\
+&#x20; if (!animando) {\
+&#x20;   animando = true;\
+&#x20;   requestAnimationFrame(animaEsfera);\
+&#x20; }\
+&#x20; return analisador;\
+}\
+\
+function animaEsfera() {\
+&#x20; if (!running && !sources.length) {\
+&#x20;   animando = false;\
+&#x20;   document.documentElement.style.setProperty("--voice-scale", "1");\
+&#x20;   return;\
+&#x20; }\
+&#x20; if (sources.length && analisador) {\
+&#x20;   analisador.getByteTimeDomainData(dadosAnalise);\
+&#x20;   let soma = 0;\
+&#x20;   for (let i = 0; i < dadosAnalise.length; i++) {\
+&#x20;     const v = (dadosAnalise[i] - 128) / 128;\
+&#x20;     soma += v \* v;\
+&#x20;   }\
+&#x20;   suave += (Math.min(1, Math.sqrt(soma / dadosAnalise.length) \* 5) - suave) \* 0.25;\
+&#x20;   document.documentElement.style.setProperty("--voice-scale", (1 + suave \* 0.14).toFixed(3));\
+&#x20;   document.querySelectorAll("#noel-avatar .noel-onda i").forEach((b, idx) => {\
+&#x20;     const f = [0.4, 0.85, 1, 0.75, 0.45][idx] || 0.6;\
+&#x20;     b.style.height = \`${4 + suave \* 12 \* f}px\`;\
+&#x20;   });\
+&#x20; }\
+&#x20; requestAnimationFrame(animaEsfera);\
+}\
+\
+function atualizaOndaMicrofone(buffer) {\
+&#x20; if (sources.length) return;\
+&#x20; const samples = new Int16Array(buffer);\
+&#x20; let soma = 0;\
+&#x20; for (let i = 0; i < samples.length; i++) {\
+&#x20;   const v = samples[i] / 32768;\
+&#x20;   soma += v \* v;\
+&#x20; }\
+&#x20; const nivel = Math.min(1, Math.sqrt(soma / Math.max(1, samples.length)) \* 10);\
+&#x20; if (nivel > 0.18 && ready) {\
+&#x20;   estado.criancaFalouRecentemente = true;\
+&#x20;   registrarInteracaoDaCrianca();\
+&#x20;   agendarCutucadaSeNoelFicarMudo();\
+&#x20; }\
+&#x20; document.documentElement.style.setProperty("--voice-scale", (1 + nivel \* 0.1).toFixed(3));\
+&#x20; document.querySelectorAll("#noel-avatar .noel-onda i").forEach((b, idx) => {\
+&#x20;   const f = [0.4, 0.85, 1, 0.75, 0.45][idx] || 0.6;\
+&#x20;   b.style.height = \`${4 + nivel \* 10 \* f}px\`;\
+&#x20; });\
+}\
+\
+function tocaAudio(b64) {\
+&#x20; if (!playCtx) return;\
+&#x20; setLoadingCena1(false);\
+&#x20; const bin = atob(b64);\
+&#x20; const bytes = new Uint8Array(bin.length);\
+&#x20; for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);\
+&#x20; const dv = new DataView(bytes.buffer);\
+&#x20; const n = Math.floor(bytes.length / 2);\
+&#x20; const f32 = new Float32Array(n);\
+&#x20; for (let i = 0; i < n; i++) f32[i] = dv.getInt16(i \* 2, true) / 32768;\
+\
+&#x20; const buf = playCtx.createBuffer(1, n, 24000);\
+&#x20; buf.copyToChannel(f32, 0);\
+&#x20; const src = playCtx.createBufferSource();\
+&#x20; src.buffer = buf;\
+&#x20; src.connect(saidaAnalisador());\
+\
+&#x20; const t = Math.max(playCtx.currentTime + 0.02, nextTime);\
+&#x20; src.start(t);\
+&#x20; setEstadoNoel("falando");\
+&#x20; nextTime = t + buf.duration;\
+&#x20; sources.push(src);\
+\
+&#x20; src.onended = () => {\
+&#x20;   sources = sources.filter((s) => s !== src);\
+&#x20;   if (!sources.length && running) setEstadoNoel("ouvindo");\
+&#x20;   if (!noelEstaFalandoAgora() && estado.briefingPendenteCena && estado.briefingPendenteCena === estado.cena && !estado.emTransicaoVideo) {\
+&#x20;     despacharBriefingCenaVisivelSePronto(estado.cena);\
+&#x20;   }\
+&#x20;   if (!noelEstaFalandoAgora() && estado.avancoPendente) {\
+&#x20;     agendarExecucaoAvancoPendente();\
+&#x20;   }\
+&#x20; };\
+}\
+\
+function paraAudio() {\
+&#x20; sources.forEach((s) => { try { s.stop(); } catch {} });\
+&#x20; sources = [];\
+&#x20; nextTime = 0;\
+}\
+\
+function enviaContextoAoModelo(texto) {\
+&#x20; if (ws && ws.readyState === WebSocket.OPEN && ready) {\
+&#x20;   ws.send(JSON.stringify({ realtimeInput: { text: texto } }));\
+&#x20; }\
+}\
+\
+function executaFerramentas(calls) {\
+&#x20; const respostas = [];\
+&#x20; for (const fc of calls) {\
+&#x20;   const a = fc.args || {};\
+&#x20;   let res = "ok";\
+\
+&#x20;   if (fc.name === "destacar_caminho") {\
+&#x20;     if (estado.cena === "cena4") {\
+&#x20;       destacarRotaVisual(a.rota);\
+&#x20;       res = \`ok. Caminho ${a.rota} destacado visualmente na tela.\`;\
+&#x20;     } else {\
+&#x20;       res = \`aguarde_cena4_visivel_atual\_${estado.cena}\`;\
+&#x20;     }\
+&#x20;   } else if (fc.name === "avancar_cena") {\
+&#x20;     rastro("avancar_cena", { de: estado.cena, pedido: a.cena });\
+&#x20;     rastro("ponte", { de: estado.cena, pedido: a.cena });\
+&#x20;     const passo = resolverProximoPassoSeguro(a.cena);\
+&#x20;     if (!passo.permitido) {\
+&#x20;       res = passo.motivo;\
+&#x20;     } else {\
+&#x20;       const destino = passo.destino;\
+&#x20;       const chaveTrans = \`${estado.cena}->${destino}\`;\
+&#x20;       res = aplicarCena(destino, false, chaveTrans);\
+&#x20;       if (passo.corrigidoDe) {\
+&#x20;         res += \` (sequencia_protegida_de\_${passo.corrigidoDe}\_para\_${destino})\`;\
+&#x20;       }\
+&#x20;       if (destino === "cena6" || destino === "cena8") {\
+&#x20;         dispararReacaoVisual(null, null, true);\
+&#x20;       }\
+&#x20;       if (destino === "cena9") {\
+&#x20;         rastro("stage_reached", { etapa: "oficina" });\
+&#x20;       }\
+&#x20;     }\
+&#x20;   } else if (fc.name === "escolher_caminho") {\
+&#x20;     res = escolherCaminho(a.rota);\
+&#x20;   } else if (fc.name === "recuperar_estrela") {\
+&#x20;     recuperarEstrela();\
+&#x20;     res = "ok. Estrela recuperada e transição iniciada para Cena 8.";\
+&#x20;   } else if (fc.name === "finalizar_aventura") {\
+&#x20;     executarEncerramentoCena11e12();\
+&#x20;     res = "ok. Cena 11 iniciada; aguardando conclusão da fala e 3s antes da Cena 12.";\
+&#x20;   } else if (fc.name === "voltar_inicio") {\
+&#x20;     reiniciarAventura();\
+&#x20;     res = "ok. Retorno à Cena 1 com memória mantida (Cenas 11 e 12 ignoradas).";\
+&#x20;   }\
+\
+&#x20;   respostas.push({\
+&#x20;     id: fc.id,\
+&#x20;     name: fc.name,\
+&#x20;     response: { result: res, scheduling: "SILENT" },\
+&#x20;   });\
+&#x20; }\
+&#x20; if (ws && ws.readyState === WebSocket.OPEN) {\
+&#x20;   ws.send(JSON.stringify({ toolResponse: { functionResponses: respostas } }));\
+&#x20; }\
+}\
+\
+function trataMensagemWs(msg) {\
+&#x20; if (msg.toolCall) {\
+&#x20;   executaFerramentas(msg.toolCall.functionCalls || []);\
+&#x20;   return;\
+&#x20; }\
+&#x20; if (msg.setupComplete) {\
+&#x20;   ready = true;\
+&#x20;   setEstadoNoel("ouvindo");\
+&#x20;   tocarTrilhaDaCena((CENAS[estado.cena] && CENAS[estado.cena].trilha) || "");\
+&#x20;   const faixa = obterDiretrizFaixaEtaria();\
+&#x20;   estado.aguardandoPrimeiraFalaCena = "cena1";\
+&#x20;   enviaContextoAoModelo(\
+&#x20;     \`Fale SEMPRE em português do Brasil (pt-BR). [CENA VISÍVEL AGORA: cena1] ${faixa.diretriz} Inicie a Cena 1 agora no estilo rádio-novela natalina. O nome da criança é ${estado.nomeCrianca} e a faixa etária selecionada é ${faixa.rotulo}. Cumprimente com emoção e carinho, conte que a Estrela de Natal sumiu e faça uma pergunta simples para ela responder antes de avançar para a Cena 2.\`\
+&#x20;   );\
+&#x20;   rastro("briefing_enviado", { cena: "cena1" });\
+&#x20;   return;\
+&#x20; }\
+&#x20; const sc = msg.serverContent;\
+&#x20; if (sc) {\
+&#x20;   const parts = sc.modelTurn && sc.modelTurn.parts;\
+&#x20;   if (parts) {\
+&#x20;     for (const p of parts) {\
+&#x20;       if (p.inlineData && p.inlineData.data) tocaAudio(p.inlineData.data);\
+&#x20;     }\
+&#x20;   }\
+&#x20;   if (sc.interrupted && estado.cena !== "cena11") {\
+&#x20;     paraAudio();\
+&#x20;     if (running) setEstadoNoel("ouvindo");\
+&#x20;   }\
+&#x20; }\
+}\
+\
+async function iniciarVoz() {\
+&#x20; $("fallback-audio").hidden = true;\
+&#x20; setEstadoNoel("aguardando");\
+\
+&#x20; const r = await fetch("/api/natal-token", { method: "POST" });\
+&#x20; const d = await r.json().catch(() => ({}));\
+&#x20; if (!r.ok || !d.token) throw new Error("token_indisponivel");\
+\
+&#x20; micStream = await navigator.mediaDevices.getUserMedia({\
+&#x20;   audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: false },\
+&#x20; });\
+\
+&#x20; playCtx = new AudioContext({ sampleRate: 24000, latencyHint: "playback" });\
+&#x20; await playCtx.resume();\
+&#x20; micCtx = new AudioContext();\
+\
+&#x20; const url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: "application/javascript" }));\
+&#x20; await micCtx.audioWorklet.addModule(url);\
+&#x20; workletNode = new AudioWorkletNode(micCtx, "cap");\
+&#x20; micCtx.createMediaStreamSource(micStream).connect(workletNode);\
+\
+&#x20; workletNode.port.onmessage = (e) => {\
+&#x20;   atualizaOndaMicrofone(e.data);\
+&#x20;   if (ws && ws.readyState === WebSocket.OPEN && ready) {\
+&#x20;     const mudo = sources.length > 0 || estado.cena === "cena11";\
+&#x20;     ws.send(JSON.stringify({\
+&#x20;       realtimeInput: { audio: { data: toB64(mudo ? SILENCIO : e.data), mimeType: "audio/pcm;rate=16000" } },\
+&#x20;     }));\
+&#x20;   }\
+&#x20; };\
+\
+&#x20; ws = new WebSocket(\`${WS_BASE}?access_token=${encodeURIComponent(d.token)}\`);\
+&#x20; ws.onopen = () => {\
+&#x20;   ws.send(JSON.stringify({ setup: { model: d.model || MODEL } }));\
+&#x20; };\
+&#x20; ws.onmessage = (ev) => {\
+&#x20;   queue = queue.then(async () => {\
+&#x20;     const txt = typeof ev.data === "string" ? ev.data : await ev.data.text();\
+&#x20;     trataMensagemWs(JSON.parse(txt));\
+&#x20;   }).catch(() => {});\
+&#x20; };\
+&#x20; ws.onclose = () => {\
+&#x20;   setLoadingCena1(false);\
+&#x20;   if (running) {\
+&#x20;     running = false;\
+&#x20;     ready = false;\
+&#x20;     if (trilhaAudio) trilhaAudio.pause();\
+&#x20;     setEstadoNoel("aguardando");\
+&#x20;     $("fallback-audio").hidden = false;\
+&#x20;     rastro("conversation_ended", { motivo: "queda" });\
+&#x20;   }\
+&#x20; };\
+\
+&#x20; running = true;\
+}\
+\
+function encerrarVoz(motivo = "usuario") {\
+&#x20; limparTimerCutucarResposta();\
+&#x20; limparAvancoPendente();\
+&#x20; setLoadingCena1(false);\
+&#x20; if (running) rastro("conversation_ended", { motivo });\
+&#x20; running = false;\
+&#x20; ready = false;\
+&#x20; try { if (ws) ws.close(); } catch {}\
+&#x20; try { if (workletNode) workletNode.disconnect(); } catch {}\
+&#x20; if (micStream) micStream.getTracks().forEach((t) => t.stop());\
+&#x20; try { if (micCtx) micCtx.close(); } catch {}\
+&#x20; paraAudio();\
+&#x20; try { if (playCtx) playCtx.close(); } catch {}\
+&#x20; ws = micStream = micCtx = playCtx = workletNode = null;\
+&#x20; setEstadoNoel("aguardando");\
+}\
+\
+$("cenario-container").addEventListener("pointerdown", (e) => {\
+&#x20; if (estado.tela !== "aventura") return;\
+&#x20; if (e.target.closest("button")) return;\
+&#x20; registrarInteracaoDaCrianca();\
+&#x20; dispararReacaoVisual(e.clientX, e.clientY, false);\
+});\
+\
+$("btn-toggle-som").addEventListener("click", () => {\
+&#x20; alternarSom();\
+});\
+\
+$("form-inicio").addEventListener("submit", async (e) => {\
+&#x20; e.preventDefault();\
+&#x20; const erroEl = $("erro-inicio");\
+&#x20; erroEl.hidden = true;\
+\
+&#x20; const nomeBruto = $("nome-crianca").value.trim().replace(/\s+/g, " ");\
+&#x20; if (!nomeBruto || nomeBruto.length < 2) {\
+&#x20;   erroEl.textContent = "Por favor, informe o primeiro nome da criança para começar.";\
+&#x20;   erroEl.hidden = false;\
+&#x20;   $("nome-crianca").focus();\
+&#x20;   return;\
+&#x20; }\
+&#x20; if (!$("aceite-mic").checked) {\
+&#x20;   erroEl.textContent = "Por favor, confirme a autorização do responsável para o uso do microfone.";\
+&#x20;   erroEl.hidden = false;\
+&#x20;   return;\
+&#x20; }\
+\
+&#x20; const selectFaixa = $("faixa-etaria");\
+&#x20; estado.faixaEtaria = selectFaixa && FAIXAS_ETARIAS[selectFaixa.value] ? selectFaixa.value : "4-6";\
+\
+&#x20; limparTimersEncerramento();\
+&#x20; estado.encerramentoEmAndamento = false;\
+&#x20; estado.falaCena11Iniciada = false;\
+&#x20; esconderOverlayCena12();\
+&#x20; estado.nomeCrianca = nomeBruto.split(" ")[0];\
+&#x20; estado.rotaAtual = null;\
+&#x20; estado.estrelaRecuperada = false;\
+&#x20; estado.execucao = 1;\
+\
+&#x20; const btn = $("btn-comecar");\
+&#x20; btn.disabled = true;\
+\
+&#x20; try {\
+&#x20;   aplicarCena("cena1", true);\
+&#x20;   setLoadingCena1(true);\
+&#x20;   mostrarTela("aventura");\
+&#x20;   await iniciarVoz();\
+&#x20; } catch {\
+&#x20;   setLoadingCena1(false);\
+&#x20;   setEstadoNoel("aguardando");\
+&#x20;   $("fallback-audio").hidden = false;\
+&#x20; } finally {\
+&#x20;   btn.disabled = false;\
+&#x20; }\
+});\
+\
+$("btn-rota-a").addEventListener("click", () => {\
+&#x20; registrarInteracaoDaCrianca();\
+&#x20; escolherCaminho("A");\
+});\
+$("btn-rota-b").addEventListener("click", () => {\
+&#x20; registrarInteracaoDaCrianca();\
+&#x20; escolherCaminho("B");\
+});\
+$("btn-tocar-estrela").addEventListener("click", () => {\
+&#x20; registrarInteracaoDaCrianca();\
+&#x20; recuperarEstrela();\
+});\
+$("btn-reiniciar-aventura").addEventListener("click", reiniciarAventura);\
+$("btn-encerrar-aventura").addEventListener("click", encerrarParaCvi);\
+\
+$("btn-reconectar").addEventListener("click", async () => {\
+&#x20; try {\
+&#x20;   setLoadingCena1(estado.cena === "cena1");\
+&#x20;   await iniciarVoz();\
+&#x20;   const faixa = obterDiretrizFaixaEtaria();\
+&#x20;   estado.aguardandoPrimeiraFalaCena = estado.cena;\
+&#x20;   enviaContextoAoModelo(\`Fale SEMPRE em português do Brasil. [CENA VISÍVEL AGORA: ${estado.cena}] ${faixa.diretriz} Reconectado na ${estado.cena}. Continue a conversa sem repetir perguntas iniciais já feitas.\`);\
+&#x20;   rastro("briefing_enviado", { cena: estado.cena, reconexao: true });\
+&#x20; } catch {\
+&#x20;   setLoadingCena1(false);\
+&#x20;   $("fallback-audio").hidden = false;\
+&#x20; }\
+});\
+\
+$("btn-voltar-inicio").addEventListener("click", () => {\
+&#x20; limparTimersEncerramento();\
+&#x20; estado.encerramentoEmAndamento = false;\
+&#x20; estado.falaCena11Iniciada = false;\
+&#x20; esconderOverlayCena12();\
+&#x20; encerrarVoz("usuario");\
+&#x20; mostrarTela("inicio");\
+});\
+\
+$("link-whatsapp-cvi").addEventListener("click", () => {\
+&#x20; rastro("whatsapp_clicked", { origem: "manual" });\
+});\
+\
+montarCampoFaixaEtariaNoInicio();\
+rastro("page_view");\
+\
+// --- Modo de inspeção visual para desenvolvedor (?dev=1) ---\
+(function iniciarModoDevPreview() {\
+&#x20; const params = new URLSearchParams(window\.location.search);\
+&#x20; if (params.get("dev") !== "1") return;\
+\
+&#x20; const painel = document.createElement("div");\
+&#x20; painel.id = "dev-painel";\
+&#x20; painel.className = "dev-painel";\
+\
+&#x20; const selTela = document.createElement("select");\
+&#x20; [\
+&#x20;   ["inicio", "Tela: Início"],\
+&#x20;   ["aventura", "Tela: Aventura"],\
+&#x20;   ["final-cvi", "Tela: Final CVI"],\
+&#x20; ].forEach(([val, rotulo]) => {\
+&#x20;   const opt = document.createElement("option");\
+&#x20;   opt.value = val;\
+&#x20;   opt.textContent = rotulo;\
+&#x20;   selTela.appendChild(opt);\
+&#x20; });\
+\
+&#x20; const selCena = document.createElement("select");\
+&#x20; ORDEM_CENAS.forEach((id) => {\
+&#x20;   const opt = document.createElement("option");\
+&#x20;   opt.value = id;\
+&#x20;   opt.textContent = id;\
+&#x20;   selCena.appendChild(opt);\
+&#x20; });\
+\
+&#x20; const selTrans = document.createElement("select");\
+&#x20; [\
+&#x20;   ["", "Transição: Nenhuma"],\
+&#x20;   ...Object.keys(TRANSICOES).map((k) => [k, \`Trans: ${k}\`]),\
+&#x20; ].forEach(([val, rotulo]) => {\
+&#x20;   const opt = document.createElement("option");\
+&#x20;   opt.value = val;\
+&#x20;   opt.textContent = rotulo;\
+&#x20;   selTrans.appendChild(opt);\
+&#x20; });\
+\
+&#x20; const btnIr = document.createElement("button");\
+&#x20; btnIr.type = "button";\
+&#x20; btnIr.className = "acao";\
+&#x20; btnIr.textContent = "Mostrar";\
+\
+&#x20; const btnLimparOverlays = document.createElement("button");\
+&#x20; btnLimparOverlays.type = "button";\
+&#x20; btnLimparOverlays.textContent = "Limpar overlays";\
+\
+&#x20; const statusEl = document.createElement("div");\
+&#x20; statusEl.className = "dev-status";\
+&#x20; statusEl.textContent = "DEV MODE ativo — sem microfone/WebSocket";\
+\
+&#x20; const atualizarStatusMidia = () => {\
+&#x20;   const cfg = CENAS[estado.cena] || {};\
+&#x20;   const vid = $("cenario-video");\
+&#x20;   const img = $("cenario-img");\
+&#x20;   const infoMidia = cfg.video\
+&#x20;     ? \`VID=${cfg.video} (ready=${vid ? vid.readyState : "?"})\`\
+&#x20;     : \`IMG=${cfg.img || "?"} (ok=${img ? img.complete && img.naturalWidth > 0 : "?"})\`;\
+&#x20;   statusEl.textContent = \`${estado.tela} | vis=${estado.cena} dst=${estado.cenaDestino} | ${estado.cenaControleState} | ${estado.faixaEtaria} | ${infoMidia} || ${estado.ultimaTransicaoInfo}\`;\
+&#x20; };\
+\
+&#x20; btnIr.addEventListener("click", () => {\
+&#x20;   limparTimersEncerramento();\
+&#x20;   estado.encerramentoEmAndamento = false;\
+&#x20;   if (!estado.nomeCrianca) estado.nomeCrianca = "Teste";\
+&#x20;   estado.emTransicaoVideo = false;\
+&#x20;   mostrarTela(selTela.value);\
+&#x20;   if (selTela.value === "aventura") {\
+&#x20;     const destino = selCena.value;\
+&#x20;     const trans = selTrans.value;\
+&#x20;     aplicarCena(destino, true, trans);\
+&#x20;     setTimeout(atualizarStatusMidia, 350);\
+&#x20;     setTimeout(atualizarStatusMidia, 1400);\
+&#x20;   } else {\
+&#x20;     esconderOverlayCena12();\
+&#x20;     atualizarStatusMidia();\
+&#x20;   }\
+&#x20; });\
+\
+&#x20; btnLimparOverlays.addEventListener("click", () => {\
+&#x20;   $("overlay-escolha").hidden = true;\
+&#x20;   $("overlay-estrela").hidden = true;\
+&#x20;   $("overlay-repetir").hidden = true;\
+&#x20;   esconderOverlayCena12();\
+&#x20;   atualizarStatusMidia();\
+&#x20; });\
+\
+&#x20; $("cenario-video")?.addEventListener("loadeddata", atualizarStatusMidia);\
+&#x20; $("cenario-video")?.addEventListener("error", () => {\
+&#x20;   statusEl.textContent = \`ERRO ao carregar vídeo: ${$("cenario-video").getAttribute("src")}\`;\
+&#x20; });\
+&#x20; $("cenario-img")?.addEventListener("load", atualizarStatusMidia);\
+&#x20; $("cenario-img")?.addEventListener("error", () => {\
+&#x20;   statusEl.textContent = \`ERRO ao carregar imagem: ${$("cenario-img").getAttribute("src")}\`;\
+&#x20; });\
+\
+&#x20; painel.append(selTela, selCena, selTrans, btnIr, btnLimparOverlays, statusEl);\
+&#x20; document.body.appendChild(painel);\
+})();
+
+---
+
+## Um aviso importante do IA que está desenvolvendo o projeto:
+
+### Observações importantes antes de mexer só no `noel-config.js`
+
+Se você for ajustar o comportamento dele apenas no `noel-config.js`, vale ficar atento a estes pontos:
+
+- **Não enfraquecer a regra de sincronia com a tela:** o bloco de sincronia (`[CENA VISÍVEL AGORA: cenaX]`, frase curta de ponte ao chamar `avancar_cena` e esperar resposta nas cenas com pergunta) é o que está segurando a voz no tempo certo. Se você reescrever o prompt e afrouxar isso, ele pode voltar a narrar cena antes da hora ou pular etapas.
+- **Atenção ao `"sim"` ambíguo vs. idioma estrangeiro:** se você ajustar a regra de áudio ambíguo no prompt para ele acolher respostas curtas com naturalidade em vez de disparar a fala padrão de idioma toda vez que um `"sim"` vier curto ou abafado, ele tende a parecer mais atento e menos repetitivo — sem deixar de falar sempre em português.
+- **Preservar os gatilhos de pergunta e nomes das ferramentas:** as perguntas-chave (como *"Podemos ir lá ver?"* na Cena 3 e *"Podemos levar essa estrela para a oficina dos duendes?"* na Cena 8) e as ferramentas (`avancar_cena`, `destacar_caminho`, `escolher_caminho`, `recuperar_estrela`, `finalizar_aventura`, `voltar_inicio`) precisam continuar bem amarradas ao roteiro para o `natal-experiencia.js` acompanhar o fluxo.
+- **O que o `noel-config.js` NÃO controla sozinho:** o `noel-config.js` monta a configuração enviada na criação do token (`restricoesDoToken()`), enquanto a captura do microfone (`getUserMedia`, `16kHz`, `silenceDurationMs: 650`), o envio de contexto a cada cena e o timer de cutucada ficam no `natal-experiencia.js`. Ou seja: pelo `noel-config.js` você melhora **como ele reage e conversa**, mas não altera sensibilidade de microfone nem tempo de silêncio.
+
+---
+
+O que eu quero exatamente de você agora, que eu sei que você é bom nisso, é essa questão da interpretação do Papai Noel, faixa etária de idade, que ele se comporte de maneira diferente, que ele age de uma maneira diferente para cada faixa etária de idade, que já está definido no código. Você já viu a observação ser feita. Então é mais a questão da gente trabalhar agora como ele vai interagir, como ele vai falar, né? Tem as palavras e as perguntas-chave que já foi observada pelo IA lá que vamos manter isso, não vamos remover, pois se a gente alterar isso vai interferir no código. É mais a questão da interpretação. Caso queira, faça uma pesquisa de comportamento humano de crianças, tanto menino quanto menina, para cada faixa etária que foi definido no código. Dessa forma o Papai Noel vai se interagir melhor para cada tipo de criança. Agora é hora de dar vida pro Papai Noel
